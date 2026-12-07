@@ -95,7 +95,8 @@ Constraints:
 
 - Name: Kelyfos (Greek κέλυφος, "shell"). Logo `site/assets/logo.png`
   (400x105) and icon `site/assets/icon.png` (128x128).
-- Credit stays: "Started by Spiros Sklavenitis" (the original author; MIT).
+- No author or font credits on the site (decided 2026-12-07). The MIT
+  copyright line stays in LICENSE, and README keeps its credit.
 - Voice: plain, exact and declarative. Copy says what the app does and does
   not do ("Nothing you own is modified"), never hype. No em-dashes in
   user-facing text.
