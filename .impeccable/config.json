@@ -1,0 +1,26 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "repeating-stripes-gradient",
+        "value": "*",
+        "files": [
+          "site/index.html"
+        ],
+        "createdAt": "2026-12-04T14:39:29.353Z",
+        "reason": "finish reviewer 2026-12-04: fine nacre growth lines on the pearl section, the mother-of-pearl OWN-WORLD names (resolved fix 6)"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "site/index.html"
+        ],
+        "createdAt": "2026-12-04T14:39:35.097Z",
+        "reason": "finish reviewer 2026-12-04: both hits false positives (table cells padded 16-18px; pearl content in a centred .wrap with 20-40px gutter)"
+      }
+    ]
+  }
+}

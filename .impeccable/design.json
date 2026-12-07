@@ -1,0 +1,160 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-04T00:00:00Z",
+  "title": "Design System: Kelyfos",
+  "scope": "The public landing page in site/. The desktop app's styling (src/styles/global.css) is not part of this record.",
+  "extensions": {
+    "colorMeta": {
+      "ink": { "role": "neutral", "displayName": "Deep-Sea Ink", "tonalRamp": ["oklch(12% 0.02 245)", "oklch(18% 0.035 245)", "oklch(22.5% 0.04 245)", "oklch(26% 0.045 245)", "oklch(29% 0.05 245)", "oklch(40% 0.045 245)", "oklch(60% 0.03 245)", "oklch(90% 0.01 245)"] },
+      "ink-2": { "role": "neutral", "displayName": "Lifted Ink", "tonalRamp": ["oklch(15% 0.02 245)", "oklch(22.5% 0.04 245)", "oklch(26% 0.045 245)", "oklch(29% 0.05 245)", "oklch(35% 0.05 245)", "oklch(45% 0.045 245)", "oklch(65% 0.03 245)", "oklch(92% 0.01 245)"] },
+      "ink-3": { "role": "neutral", "displayName": "Raised Ink", "tonalRamp": ["oklch(15% 0.02 245)", "oklch(22% 0.035 245)", "oklch(26% 0.045 245)", "oklch(29% 0.05 245)", "oklch(36% 0.05 245)", "oklch(48% 0.045 245)", "oklch(68% 0.03 245)", "oklch(93% 0.01 245)"] },
+      "line": { "role": "neutral", "displayName": "Hairline", "canonical": "rgba(236, 231, 244, 0.12)" },
+      "line-2": { "role": "neutral", "displayName": "Strong Hairline", "canonical": "rgba(236, 231, 244, 0.26)" },
+      "nacre": { "role": "primary", "displayName": "Nacre", "tonalRamp": ["oklch(18% 0.02 300)", "oklch(30% 0.03 300)", "oklch(45% 0.035 300)", "oklch(60% 0.035 300)", "oklch(72% 0.03 300)", "oklch(82% 0.025 300)", "oklch(92.5% 0.018 300)", "oklch(97% 0.008 300)"] },
+      "nacre-2": { "role": "neutral", "displayName": "Nacre Mist", "tonalRamp": ["oklch(18% 0.02 295)", "oklch(30% 0.03 295)", "oklch(45% 0.035 295)", "oklch(60% 0.035 295)", "oklch(80% 0.035 295)", "oklch(86% 0.025 295)", "oklch(92% 0.015 295)", "oklch(97% 0.006 295)"] },
+      "nacre-3": { "role": "neutral", "displayName": "Nacre Shade", "tonalRamp": ["oklch(18% 0.02 295)", "oklch(30% 0.03 295)", "oklch(45% 0.035 295)", "oklch(55% 0.035 295)", "oklch(68% 0.035 295)", "oklch(80% 0.025 295)", "oklch(90% 0.015 295)", "oklch(97% 0.006 295)"] },
+      "rust": { "role": "secondary", "displayName": "Tiger Rust", "tonalRamp": ["oklch(22% 0.05 45)", "oklch(34% 0.09 45)", "oklch(46% 0.12 45)", "oklch(60% 0.14 45)", "oklch(70% 0.12 45)", "oklch(80% 0.08 45)", "oklch(89% 0.045 45)", "oklch(96% 0.015 45)"] },
+      "wait": { "role": "tertiary", "displayName": "Waiting Amber", "tonalRamp": ["oklch(25% 0.05 70)", "oklch(38% 0.08 70)", "oklch(52% 0.11 70)", "oklch(65% 0.13 70)", "oklch(76% 0.13 70)", "oklch(84% 0.09 70)", "oklch(91% 0.05 70)", "oklch(96% 0.02 70)"] },
+      "work": { "role": "tertiary", "displayName": "Working Violet", "tonalRamp": ["oklch(22% 0.06 290)", "oklch(34% 0.1 290)", "oklch(46% 0.13 290)", "oklch(58% 0.14 290)", "oklch(67% 0.14 290)", "oklch(78% 0.1 290)", "oklch(88% 0.055 290)", "oklch(96% 0.02 290)"] },
+      "idle": { "role": "tertiary", "displayName": "Idle Green", "tonalRamp": ["oklch(22% 0.04 160)", "oklch(34% 0.07 160)", "oklch(48% 0.1 160)", "oklch(62% 0.11 160)", "oklch(75% 0.11 160)", "oklch(84% 0.08 160)", "oklch(91% 0.045 160)", "oklch(96% 0.02 160)"] },
+      "pearl-ground": { "role": "neutral", "displayName": "Pearl Lining", "canonical": "linear-gradient(112deg, #f4e4ee 0%, #e9e4f6 38%, #e3eef0 70%, #ece4f3 100%)", "tonalRamp": ["oklch(25% 0.02 300)", "oklch(40% 0.03 300)", "oklch(55% 0.035 300)", "oklch(70% 0.035 300)", "oklch(82% 0.03 300)", "oklch(88% 0.025 300)", "oklch(92.5% 0.025 300)", "oklch(97% 0.01 300)"] },
+      "pearl-2": { "role": "neutral", "displayName": "Pearl Text", "tonalRamp": ["oklch(18% 0.02 265)", "oklch(26% 0.03 265)", "oklch(31% 0.035 265)", "oklch(38% 0.035 265)", "oklch(52% 0.03 265)", "oklch(68% 0.02 265)", "oklch(84% 0.012 265)", "oklch(95% 0.005 265)"] },
+      "white": { "role": "neutral", "displayName": "White", "canonical": "#ffffff" }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "The hero headline only; balanced wrap, FLAR 60." },
+      "headline": { "displayName": "Headline", "purpose": "Section headings; the closing download heading enlarges to clamp(2.4rem, 4.6vw, 4rem)." },
+      "title": { "displayName": "Title", "purpose": "Sub-heads inside a section and the privacy tenets." },
+      "lede": { "displayName": "Lede", "purpose": "The hero paragraph, max 34em; section intros use 1.12rem." },
+      "body": { "displayName": "Body", "purpose": "All reading text in Nacre Mist, max 64ch; bold lifts to Nacre at 600." },
+      "label": { "displayName": "Label", "purpose": "Specimen-label notes, legend notes, sources line; captions at 0.9rem." },
+      "code": { "displayName": "Code", "purpose": "Inline code and paths only, on Raised Ink." }
+    },
+    "shadows": [
+      { "name": "specimen-frame", "value": "0 28px 60px -28px rgba(0, 0, 0, 0.75), 0 3px 10px rgba(0, 0, 0, 0.3)", "purpose": "Screenshots and app illustrations only; sets the frame into the ink, never a glow." }
+    ],
+    "motion": [
+      { "name": "ease", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "Every transition and the one-time shell growth." },
+      { "name": "shell-draw", "value": "whorl 1.3s; septa 0.7s each, 80ms + i * 34ms; lip 0.7s at 0.8s; chambers rise 1s at 0.2s; labels rise 0.8s at 0.9s", "purpose": "The plate grows once from its centre on load; skipped under prefers-reduced-motion." },
+      { "name": "state", "value": "0.2s to 0.3s colour and opacity", "purpose": "Button, label, chamber and leader hover/focus states." },
+      { "name": "logo-fill", "value": "fill-opacity 0.4s per chamber", "purpose": "The header mark's chambers fill innermost first as the page is read." }
+    ],
+    "breakpoints": [
+      { "name": "hero-stack", "value": "1080px" },
+      { "name": "split-stack", "value": "900px" },
+      { "name": "plate-legend", "value": "700px" },
+      { "name": "narrow", "value": "420px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The download action: a nacre pill, the brightest thing on the ink.",
+      "html": "<a class=\"ds-btn ds-btn-primary\" href=\"#\"><svg viewBox=\"0 0 18 18\" aria-hidden=\"true\"><path d=\"M9 2.5v9m0 0L5.25 7.75M9 11.5l3.75-3.75M3 15h12\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>Download for Windows</a>",
+      "css": ".ds-btn { display: inline-flex; align-items: center; gap: 10px; padding: 14px 24px; border-radius: 999px; font: 620 1rem/1.2 Commissioner, system-ui, 'Segoe UI', sans-serif; text-decoration: none; white-space: nowrap; color: #ece7f4; border: 1.5px solid rgba(236, 231, 244, 0.26); background: transparent; transition: background-color 0.2s, border-color 0.2s, color 0.2s, transform 0.2s cubic-bezier(0.16, 1, 0.3, 1); } .ds-btn svg { width: 18px; height: 18px; flex: none; } .ds-btn-primary { background: #ece7f4; border-color: #ece7f4; color: #0e1f2e; } .ds-btn-primary:hover { background: #fff; border-color: #fff; } .ds-btn:active { transform: translateY(1px); } .ds-btn:focus-visible { outline: 2px solid #ece7f4; outline-offset: 3px; }"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Secondary actions (source, roadmap): a hairline pill on ink.",
+      "html": "<a class=\"ds-btn-ghost\" href=\"#\"><svg viewBox=\"0 0 18 18\" aria-hidden=\"true\"><path d=\"M6.5 5 2.75 9l3.75 4m5-8 3.75 4-3.75 4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>Source on GitHub</a>",
+      "css": ".ds-btn-ghost { display: inline-flex; align-items: center; gap: 10px; padding: 14px 24px; border-radius: 999px; font: 620 1rem/1.2 Commissioner, system-ui, 'Segoe UI', sans-serif; text-decoration: none; color: #ece7f4; border: 1.5px solid rgba(236, 231, 244, 0.26); background: transparent; transition: border-color 0.2s, transform 0.2s cubic-bezier(0.16, 1, 0.3, 1); } .ds-btn-ghost svg { width: 18px; height: 18px; } .ds-btn-ghost:hover { border-color: #c3bdd6; } .ds-btn-ghost:active { transform: translateY(1px); } .ds-btn-ghost:focus-visible { outline: 2px solid #ece7f4; outline-offset: 3px; }"
+    },
+    {
+      "name": "Header Navigation",
+      "kind": "nav",
+      "refersTo": "nav-link",
+      "description": "Sticky 72px bar on plain ink: brand, quiet links, small download pill.",
+      "html": "<header class=\"ds-top\"><a class=\"ds-brand\" href=\"#\"><svg viewBox=\"0 0 34 34\" aria-hidden=\"true\"><circle cx=\"17\" cy=\"17\" r=\"14\" fill=\"#12293c\"/><path d=\"M17 17 Q22 12 26 18 Q26 27 17 29 Q7 28 6 18 Q7 7 18 5\" fill=\"none\" stroke=\"#ece7f4\" stroke-width=\"1.2\" stroke-linecap=\"round\"/><path d=\"M24 6 L22 10 M28 11 L25 13\" stroke=\"#c4622f\" stroke-width=\"1.6\" stroke-linecap=\"round\"/></svg><span>Kelyfos</span></a><nav><a href=\"#\">Spaces</a><a href=\"#\">Hosts</a><a href=\"#\">Files</a><a href=\"#\">Compare</a></nav><a class=\"ds-nav-dl\" href=\"#\">Download</a></header>",
+      "css": ".ds-top { display: flex; align-items: center; gap: 28px; height: 72px; padding: 0 24px; background: #0e1f2e; border-bottom: 1px solid rgba(236, 231, 244, 0.12); font-family: Commissioner, system-ui, 'Segoe UI', sans-serif; } .ds-brand { display: inline-flex; align-items: center; gap: 12px; color: #ece7f4; text-decoration: none; font-weight: 620; font-size: 1.25rem; letter-spacing: -0.01em; } .ds-brand svg { width: 34px; height: 34px; } .ds-top nav { display: flex; gap: 26px; margin-left: auto; } .ds-top nav a { color: #c3bdd6; text-decoration: none; font-size: 0.95rem; font-weight: 500; transition: color 0.2s; } .ds-top nav a:hover { color: #ece7f4; } .ds-top a:focus-visible { outline: 2px solid #ece7f4; outline-offset: 3px; border-radius: 6px; } .ds-nav-dl { padding: 9px 16px; border-radius: 999px; background: #ece7f4; color: #0e1f2e; font-weight: 620; font-size: 0.92rem; text-decoration: none; } .ds-nav-dl:hover { background: #fff; }"
+    },
+    {
+      "name": "Specimen Label",
+      "kind": "custom",
+      "refersTo": "specimen-label",
+      "description": "Names a chamber of the plate on clear ink, joined to it by a hairline leader; lights with its chamber.",
+      "html": "<div class=\"ds-spec\"><svg class=\"ds-spec-leader\" viewBox=\"0 0 120 40\" aria-hidden=\"true\"><circle cx=\"110\" cy=\"4\" r=\"2.2\" fill=\"#ece7f4\"/><path d=\"M110 4 L12 32 L12 40\" fill=\"none\" stroke=\"#9a95b0\" stroke-width=\"0.8\"/></svg><a class=\"ds-spec-label\" href=\"#\"><span class=\"ds-spec-name\">Agents <span class=\"ds-dots\"><i style=\"background:#e6a04a\"></i><i style=\"background:#9b86f0\"></i><i style=\"background:#6cc59a\"></i></span></span><span class=\"ds-spec-note\">waiting, working, idle</span></a></div>",
+      "css": ".ds-spec { width: 220px; background: #0e1f2e; padding: 8px; font-family: Commissioner, system-ui, 'Segoe UI', sans-serif; } .ds-spec-leader { width: 120px; height: 40px; } .ds-spec-label { display: grid; gap: 1px; padding: 6px 10px 8px; border-radius: 10px; background: #0e1f2e; text-decoration: none; transition: background-color 0.25s; } .ds-spec-label:hover, .ds-spec-label:focus-visible { background: #183449; } .ds-spec-label:focus-visible { outline: 2px solid #ece7f4; outline-offset: 3px; } .ds-spec-name { display: inline-flex; align-items: center; gap: 10px; font-weight: 620; font-size: 1.06rem; color: #ece7f4; } .ds-spec-note { font-size: 0.875rem; color: #c3bdd6; } .ds-dots { display: inline-flex; gap: 5px; } .ds-dots i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }"
+    },
+    {
+      "name": "Status List",
+      "kind": "custom",
+      "refersTo": "status-dots",
+      "description": "The app's three agent states, each an 8px dot beside its name.",
+      "html": "<ul class=\"ds-status\"><li><i style=\"background:#e6a04a\"></i><span><b>Waiting for you</b>: a question or a permission prompt.</span></li><li><i style=\"background:#9b86f0\"></i><span><b>Working</b>: busy, so you can leave it be.</span></li><li><i style=\"background:#6cc59a\"></i><span><b>Idle</b>: done, with the result in its tab.</span></li></ul>",
+      "css": ".ds-status { display: grid; gap: 12px; margin: 0; padding: 16px; list-style: none; background: #0e1f2e; font: 400 17px/1.6 Commissioner, system-ui, 'Segoe UI', sans-serif; } .ds-status li { display: grid; grid-template-columns: 8px 1fr; gap: 14px; align-items: baseline; color: #c3bdd6; } .ds-status i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; transform: translateY(-1px); } .ds-status b { color: #ece7f4; font-weight: 600; }"
+    },
+    {
+      "name": "Tick List",
+      "kind": "custom",
+      "refersTo": "tick-list",
+      "description": "Feature facts with a small rust bullet, the shell's stripe in miniature.",
+      "html": "<ul class=\"ds-ticks\"><li>Jump hosts, and local, remote and SOCKS port forwarding.</li><li>Import hosts from <code>~/.ssh/config</code>, from PuTTY, or from a CSV export.</li><li>A <b>Changes</b> panel shows git status and diffs.</li></ul>",
+      "css": ".ds-ticks { margin: 0; padding: 16px; list-style: none; display: grid; gap: 12px; background: #0e1f2e; font: 400 17px/1.6 Commissioner, system-ui, 'Segoe UI', sans-serif; } .ds-ticks li { position: relative; padding-left: 24px; color: #c3bdd6; } .ds-ticks li::before { content: ''; position: absolute; left: 3px; top: 0.66em; width: 7px; height: 7px; border-radius: 50%; background: #c4622f; } .ds-ticks b { color: #ece7f4; font-weight: 600; } .ds-ticks code { font-family: ui-monospace, 'Cascadia Mono', 'SF Mono', Consolas, monospace; font-size: 0.86em; color: #ece7f4; background: #183449; padding: 0.1em 0.4em; border-radius: 5px; }"
+    },
+    {
+      "name": "Media Frame",
+      "kind": "card",
+      "refersTo": "media-frame",
+      "description": "A real screenshot set into the ink as a specimen, with a plain caption.",
+      "html": "<figure class=\"ds-shot\"><div class=\"ds-shot-frame\"><div class=\"ds-shot-img\"></div></div><figcaption>Spaces mode, with made-up projects.</figcaption></figure>",
+      "css": ".ds-shot { margin: 0; padding: 24px; background: #0e1f2e; font-family: Commissioner, system-ui, 'Segoe UI', sans-serif; } .ds-shot-frame { border-radius: 12px; border: 1px solid rgba(236, 231, 244, 0.26); background: #12293c; overflow: hidden; box-shadow: 0 28px 60px -28px rgba(0, 0, 0, 0.75), 0 3px 10px rgba(0, 0, 0, 0.3); } .ds-shot-img { aspect-ratio: 1440 / 860; background: linear-gradient(90deg, #12293c 0 18%, #0e1f2e 18%); } .ds-shot figcaption { margin-top: 14px; color: #9a95b0; font-size: 0.9rem; }"
+    },
+    {
+      "name": "Septum Section Divider",
+      "kind": "custom",
+      "refersTo": "septum",
+      "description": "The curved hairline wall that opens a section, fading at both ends.",
+      "html": "<section class=\"ds-septum\"><h2>Files on both sides, folders both ways</h2></section>",
+      "css": ".ds-septum { position: relative; padding: 72px 32px 32px; background: #0e1f2e; color: #ece7f4; font-family: Commissioner, system-ui, 'Segoe UI', sans-serif; } .ds-septum::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 90px; pointer-events: none; border-top: 1px solid rgba(236, 231, 244, 0.26); border-radius: 50% 50% 0 0 / 100% 100% 0 0; -webkit-mask: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent); mask: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent); } .ds-septum h2 { margin: 0; font-size: 2.4rem; line-height: 1.06; letter-spacing: -0.025em; font-weight: 630; font-variation-settings: 'FLAR' 60, 'VOLM' 0; }"
+    },
+    {
+      "name": "Pearl Section",
+      "kind": "card",
+      "refersTo": "pearl-ground",
+      "description": "The one section where the page turns inside out: pearl lining with growth lines, ink text.",
+      "html": "<section class=\"ds-pearl\"><h2>Nothing leaves the shell</h2><div class=\"ds-tenet\"><h3>Nothing to sign up for</h3><p>No server of its own, so no account and no telemetry.</p></div></section>",
+      "css": ".ds-pearl { padding: 48px 32px; color: #0e1f2e; font: 400 17px/1.6 Commissioner, system-ui, 'Segoe UI', sans-serif; background: repeating-radial-gradient(circle at -12% 135%, rgba(14, 31, 46, 0) 0 17px, rgba(14, 31, 46, 0.045) 17px 18px), linear-gradient(112deg, #f4e4ee 0%, #e9e4f6 38%, #e3eef0 70%, #ece4f3 100%); } .ds-pearl h2 { margin: 0 0 28px; max-width: 16ch; font-size: 2.4rem; line-height: 1.06; letter-spacing: -0.025em; font-weight: 630; font-variation-settings: 'FLAR' 60, 'VOLM' 0; } .ds-tenet { max-width: 320px; padding-top: 22px; border-top: 1.5px solid rgba(14, 31, 46, 0.22); } .ds-tenet h3 { margin: 0 0 8px; font-size: 1.2rem; font-weight: 620; letter-spacing: -0.01em; } .ds-tenet p { margin: 0; color: #39445a; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Specimen Plate",
+    "overview": "The page is a natural-history plate: a nautilus cut in half, drawn in pale nacre line on deep-sea ink, with rust tiger stripes on its outer whorl and faint mother-of-pearl in its chambers. Its chambers are named by specimen labels on hairline leader lines, the way a museum plate names its parts. Everything else on the page borrows from that one object: sections open with a septum (the curved wall between two chambers), the logo is the same shell drawn small, and the one light section is the shell turned inside out, its pearl lining.\n\nThe ground is dark but not black: a blue ink (`ink`) with two lifted tones for surfaces. Text is nacre, a cool lavender-white, in three steps of emphasis. Colour beyond that is scarce and specific: rust belongs to the shell's stripes and the small round bullets that echo them; amber, violet and green belong to the app's agent status and mean nothing else. Density is calm and editorial, one idea per section, with real screenshots framed as specimens on the ink rather than glowing on it.\n\nThe page refuses the category default of a near-black page with a centred headline over a glowing screenshot. It is local in its materials too: one typeface, self-hosted, and nothing loaded from anywhere else.",
+    "keyCharacteristics": [
+      "Deep-sea ink ground, nacre line and text, rust used only as stripe and bullet.",
+      "One drawn object, the generated nautilus, carries the identity; it is never written over.",
+      "Commissioner for everything but code, with its FLAR axis raised on headings only.",
+      "Sections divided by curved septum hairlines, not boxes or straight rules.",
+      "One pearl-ground section where the page turns inside out.",
+      "Status colours are the app's own and carry only their app meaning."
+    ],
+    "rules": [
+      { "name": "The Rust Is Stripe Rule", "body": "Rust appears only as the shell's stripes and the small round marks that echo them (bullets, selection). It never fills a button, colours a word, or tints a surface.", "section": "colors" },
+      { "name": "The Status Is The App's Rule", "body": "Amber, violet and green mean waiting, working and idle, as they do in the app. They are never decoration, never a category colour, never a brand accent.", "section": "colors" },
+      { "name": "The One Pearl Rule", "body": "A page has at most one pearl-ground section, and it is where the page turns inside out (on the landing page, privacy). Everything else sits on ink.", "section": "colors" },
+      { "name": "The One Face Rule", "body": "Commissioner sets everything but code. No second display face, no system face in its place.", "section": "typography" },
+      { "name": "The Flare On Headings Rule", "body": "FLAR 60 belongs to display and headline sizes; body and labels stay at FLAR 0.", "section": "typography" },
+      { "name": "The No Glow Rule", "body": "Nothing on the page emits light. Media sits in a dark shadow on ink; there are no coloured glows, halos or blurred light behind a screenshot.", "section": "elevation" }
+    ],
+    "dos": [
+      "**Do** set every surface on Deep-Sea Ink, with depth from `ink-2` and `ink-3` and edges from `line` and `line-2` hairlines.",
+      "**Do** keep text clear of the drawing: specimen labels sit on clear ink with a hairline leader to their chamber.",
+      "**Do** open a section with the septum hairline when it follows another dark section.",
+      "**Do** use Commissioner from the site's own font files, with FLAR 60 on display and headline sizes.",
+      "**Do** show the real app in media frames with the specimen-frame shadow, and say in the caption when its data is made up.",
+      "**Do** run every entrance animation once, on `cubic-bezier(0.16, 1, 0.3, 1)`, and drop it under `prefers-reduced-motion`."
+    ],
+    "donts": [
+      "**Don't** write text over the shell drawing.",
+      "**Don't** use rust for buttons, words or surfaces; it is the stripe and the bullet only.",
+      "**Don't** use the status colours for anything but waiting, working and idle.",
+      "**Don't** add a second pearl-ground section to a page.",
+      "**Don't** put a coloured glow or halo behind a screenshot or the shell.",
+      "**Don't** load a font, image, script or stylesheet from anywhere else; everything is served from `site/`.",
+      "**Don't** use kickers or eyebrow labels above headings, or a second display typeface."
+    ]
+  }
+}
