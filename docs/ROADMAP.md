@@ -37,7 +37,7 @@ own pull request.
   their target hosts: a tab per host, the command typed once the server is
   ready, never into a password or host-key question.
 
-### Since 0.3.1
+### 0.4.0
 
 - **Agents**: write to one agent or several, typed only when an agent is idle
   so a message never answers a permission prompt; pin spaces and agents to the
