@@ -203,27 +203,29 @@
 
     /* ---------- Files illustration ---------- */
     .files-demo { margin: clamp(40px, 5vw, 64px) 0 0; }
-    .fd { border: 1px solid var(--line-2); border-radius: 12px; overflow: hidden; background: #0b1520; box-shadow: 0 28px 60px -28px rgba(0, 0, 0, 0.75), 0 3px 10px rgba(0, 0, 0, 0.3); font-size: 0.9rem; }
-    .fd-tabs { display: flex; gap: 4px; padding: 8px 10px 0; background: #0a121b; border-bottom: 1px solid var(--line); }
-    .fd-tab { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 8px 8px 0 0; color: var(--nacre-3); }
-    .fd-tab.on { background: #0b1520; color: var(--nacre); box-shadow: inset 0 2px 0 #4fa3d1; }
-    .fd-tab i { width: 7px; height: 7px; border-radius: 50%; background: var(--idle); }
+    /* The Files tab drawn in the app's own colours (DESIGN.md, app system): sign-band greys, a white plate for the action, accent only for selection and progress. */
+    .fd { --fd-band: #111213; --fd-plat: #1a1c1e; --fd-plat-3: #2d3034; --fd-ground: #0f1011; --fd-white: #f4f4f1; --fd-grey: #a0a3a7; --fd-rule: rgba(244, 244, 241, 0.08); --fd-rule-2: rgba(244, 244, 241, 0.15); --fd-accent: #4a86e8; --fd-live: #d9dad6;
+      border: 1px solid var(--line-2); border-radius: 12px; overflow: hidden; background: var(--fd-ground); color: var(--fd-white); box-shadow: 0 28px 60px -28px rgba(0, 0, 0, 0.75), 0 3px 10px rgba(0, 0, 0, 0.3); font: 400 0.86rem/1.45 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; }
+    .fd-tabs { display: flex; background: var(--fd-band); border-bottom: 1px solid var(--fd-rule); }
+    .fd-tab { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; color: var(--fd-grey); border-right: 1px solid var(--fd-rule); }
+    .fd-tab.on { color: var(--fd-white); font-weight: 600; }
+    .fd-tab i { width: 7px; height: 7px; border-radius: 50%; background: var(--fd-live); }
     .fd-panes { display: grid; grid-template-columns: 1fr 1fr; }
-    .fd-pane + .fd-pane { border-left: 1px solid var(--line); }
-    .fd-head { display: flex; align-items: center; gap: 8px; padding: 12px 14px; border-bottom: 1px solid var(--line); }
-    .fd-head b { font-weight: 600; margin-right: auto; }
-    .fd-btn { padding: 5px 10px; border-radius: 7px; border: 1px solid var(--line-2); color: var(--nacre); font-size: 0.82rem; white-space: nowrap; }
-    .fd-btn.go { background: var(--ink-3); }
-    .fd-path { padding: 8px 14px; font-family: var(--mono); font-size: 0.8rem; color: var(--nacre-2); border-bottom: 1px solid var(--line); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .fd-list { list-style: none; margin: 0; padding: 6px; }
-    .fd-list li { display: grid; grid-template-columns: 18px 1fr auto; gap: 10px; align-items: center; padding: 6px 8px; border-radius: 6px; color: var(--nacre-2); }
-    .fd-list li.sel { background: rgba(155, 134, 240, 0.16); color: var(--nacre); }
-    .fd-list li span:last-child { font-variant-numeric: tabular-nums; color: var(--nacre-3); font-size: 0.82rem; }
-    .fd-list svg { width: 16px; height: 16px; }
-    .fd-transfer { display: grid; grid-template-columns: auto 1fr auto auto; gap: 14px; align-items: center; padding: 12px 16px; border-top: 1px solid var(--line); background: #0a121b; color: var(--nacre-2); }
-    .fd-transfer b { color: var(--nacre); font-weight: 600; }
-    .fd-bar { height: 6px; border-radius: 3px; background: var(--ink-3); overflow: hidden; }
-    .fd-bar i { display: block; height: 100%; width: 41%; background: var(--nacre); border-radius: 3px; }
+    .fd-pane + .fd-pane { border-left: 1px solid var(--fd-rule-2); }
+    .fd-head { display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 6px 10px 6px 14px; background: var(--fd-band); border-bottom: 1px solid var(--fd-rule); }
+    .fd-head b { font-weight: 700; font-size: 0.8rem; color: var(--fd-grey); margin-right: auto; }
+    .fd-btn { padding: 4px 10px; border-radius: 7px; background: var(--fd-plat-3); color: var(--fd-white); font-weight: 600; font-size: 0.78rem; white-space: nowrap; }
+    .fd-btn.go { background: var(--fd-white); color: var(--fd-band); }
+    .fd-path { margin: 8px 10px 4px; padding: 5px 10px; border: 1px solid var(--fd-rule-2); border-radius: 7px; background: var(--fd-plat); font-family: var(--mono); font-size: 0.8rem; color: var(--fd-white); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .fd-list { list-style: none; margin: 0; padding: 4px 6px 8px; }
+    .fd-list li { display: grid; grid-template-columns: 18px 1fr auto; gap: 10px; align-items: center; padding: 5px 8px; border-radius: 5px; color: var(--fd-white); }
+    .fd-list li.sel { background: rgba(74, 134, 232, 0.24); }
+    .fd-list li span:last-child { font-variant-numeric: tabular-nums; color: var(--fd-grey); font-size: 0.8rem; }
+    .fd-list svg { width: 16px; height: 16px; color: var(--fd-grey); }
+    .fd-transfer { display: grid; grid-template-columns: auto 1fr auto auto; gap: 14px; align-items: center; padding: 10px 14px; border-top: 1px solid var(--fd-rule); background: var(--fd-band); color: var(--fd-grey); }
+    .fd-transfer b { color: var(--fd-white); font-weight: 600; }
+    .fd-bar { height: 4px; border-radius: 2px; background: var(--fd-plat-3); overflow: hidden; }
+    .fd-bar i { display: block; height: 100%; width: 41%; background: var(--fd-accent); border-radius: 2px; }
     .fd-transfer span:nth-child(3) { font-variant-numeric: tabular-nums; }
 
     /* ---------- Compare ---------- */
@@ -292,7 +294,7 @@
       .side.flip > :first-child { order: 0; }
       .tenets { grid-template-columns: 1fr; }
       .fd-panes { grid-template-columns: 1fr; }
-      .fd-pane + .fd-pane { border-left: 0; border-top: 1px solid var(--line); }
+      .fd-pane + .fd-pane { border-left: 0; border-top: 1px solid var(--fd-rule-2); }
     }
     @media (max-width: 700px) {
       .callouts, .leaders { display: none; }
@@ -300,6 +302,7 @@
       .plate { margin-top: -8px; }
       .fd-transfer { grid-template-columns: 1fr auto; }
       .fd-transfer .fd-bar { grid-column: 1 / -1; grid-row: 2; }
+      .fd-transfer .fd-btn, .fd-transfer span:nth-child(3) { grid-column: 2; justify-self: end; }
     }
     @media (max-width: 420px) {
       .legend { grid-template-columns: 1fr; }
@@ -344,7 +347,7 @@
     <div class="wrap hero">
       <div>
         <h1>One shell for your projects, their agents and your servers.</h1>
-        <p class="lede">Kelyfos, from the Greek <span class="gr" lang="el">κέλυφος</span> for shell, is a free desktop app for terminals, SSH and SFTP. Each project gets a space with every Claude Code session in view, and your servers are one switch away.</p>
+        <p class="lede">Kelyfos, from the Greek <span class="gr" lang="el">κέλυφος</span> for shell, is a free desktop app for terminals, SSH and SFTP. Each project gets a space with every Claude Code session in view, and your servers are one click away.</p>
         <div class="cta">
           <a class="btn primary" href="https://github.com/alexandrosang21/kelyfos/releases/latest"><svg aria-hidden="true"><use href="#i-down"/></svg>Download for Windows</a>
           <a class="btn" href="https://github.com/alexandrosang21/kelyfos"><svg aria-hidden="true"><use href="#i-code"/></svg>Source on GitHub</a>
@@ -457,7 +460,7 @@
         </div>
         <figure class="shot wide">
           <img src="assets/spaces.png" width="1440" height="860" loading="lazy" decoding="async"
-               alt="Kelyfos in spaces mode: three project spaces with their git branches, and an Agents list with one Claude session waiting, one working and one idle.">
+               alt="Kelyfos in spaces mode: three project spaces with their git branches, an Agents list with one Claude session waiting, one working and one idle, and a status bar under the terminal.">
           <figcaption>Spaces mode, with made-up projects.</figcaption>
         </figure>
       </div>
@@ -467,7 +470,7 @@
       <div class="wrap side">
         <div>
           <h2>SSH that is your own ssh</h2>
-          <p class="intro">Your servers live in hosts mode, a switch away from your projects, with tabs of their own. Every connection runs your OpenSSH client, so <code>~/.ssh/config</code>, your keys, ssh-agent and <code>known_hosts</code> work as they do in any terminal.</p>
+          <p class="intro">Your servers live in hosts mode, one click away on the rail, with tabs of their own. Every connection runs your OpenSSH client, so <code>~/.ssh/config</code>, your keys, ssh-agent and <code>known_hosts</code> work as they do in any terminal.</p>
           <ul class="ticks">
             <li>Jump hosts, and local, remote and SOCKS port forwarding.</li>
             <li>Import hosts from <code>~/.ssh/config</code>, from PuTTY, or from a CSV export of another client.</li>
@@ -477,7 +480,7 @@
         </div>
         <figure class="shot">
           <div class="crop" style="--cx:0;--cy:0;--cw:740;--ch:470">
-            <img src="assets/hosts.png" width="1440" height="860" loading="lazy" decoding="async" alt="Hosts mode: hosts in folders, snippets, and an open SSH session on web-01 showing disk usage.">
+            <img src="assets/hosts.png" width="1440" height="860" loading="lazy" decoding="async" alt="Hosts mode: hosts in folders and an open SSH session on web-01 showing disk usage.">
           </div>
           <figcaption>Hosts mode, with example servers.</figcaption>
         </figure>

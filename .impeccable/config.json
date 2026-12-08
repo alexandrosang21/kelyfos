@@ -20,6 +20,11 @@
         ],
         "createdAt": "2026-12-04T14:39:35.097Z",
         "reason": "finish reviewer 2026-12-04: both hits false positives (table cells padded 16-18px; pearl content in a centred .wrap with 20-40px gutter)"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "ui variable text\",\"segoe ui\",system-ui,sans-serif",
+        "createdAt": "2026-12-08T12:38:19.305Z"
       }
     ]
   }
