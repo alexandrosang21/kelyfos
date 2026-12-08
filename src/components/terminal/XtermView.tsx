@@ -21,6 +21,7 @@ import { pathFromOsc7 } from "../../lib/followSpaces";
 import { broadcastTargets } from "../../stores/broadcast";
 import { useWorkspacesStore } from "../../stores/workspaces";
 import type { TerminalStatus } from "../../lib/types";
+import { ArrowDownIcon, ArrowUpIcon, CrossIcon } from "../common/icons";
 
 /**
  * The font picker stores a single family, but a terminal needs a fallback for
@@ -696,9 +697,15 @@ export function XtermView({ terminalId, connectionId, workspaceId, shell }: Prop
               if (e.key === "Escape") setSearchOpen(false);
             }}
           />
-          <button className="btn" onClick={() => doSearch("prev")}>↑</button>
-          <button className="btn" onClick={() => doSearch("next")}>↓</button>
-          <button className="btn" onClick={() => setSearchOpen(false)}>✕</button>
+          <button className="btn icon" title="Previous match (Shift Enter)" aria-label="Previous match" onClick={() => doSearch("prev")}>
+            <ArrowUpIcon />
+          </button>
+          <button className="btn icon" title="Next match (Enter)" aria-label="Next match" onClick={() => doSearch("next")}>
+            <ArrowDownIcon />
+          </button>
+          <button className="btn icon ghost" title="Close (Escape)" aria-label="Close search" onClick={() => setSearchOpen(false)}>
+            <CrossIcon />
+          </button>
         </div>
       )}
       <div ref={hostRef} style={{ width: "100%", height: "100%" }} />

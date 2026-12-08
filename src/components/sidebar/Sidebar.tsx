@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { save as saveFileDialog } from "@tauri-apps/plugin-dialog";
 import { writeTextFile } from "@tauri-apps/plugin-fs";
 
@@ -49,32 +49,66 @@ import { SshConfigImportDialog } from "../dialogs/SshConfigImportDialog";
 import { KnownHostsDialog } from "../dialogs/KnownHostsDialog";
 import { HostImportDialog } from "../dialogs/HostImportDialog";
 import { WorkspaceDialog } from "../dialogs/WorkspaceDialog";
-import type { SectionId } from "../dialogs/SettingsDialog";
+import { SettingsNav } from "../settings/SettingsView";
+import { useShellPanel, useShellStore, type ShellPanel } from "../../stores/shell";
 
-/** Section heading glyphs; the terminal one matches the tabstrip overflow icon. */
-function WorkspacesIcon() {
+/** Rail glyphs: 24-unit grid, 2px stroke, drawn at 19px. One family, so the
+ *  rail reads as a set and not as three borrowed icons. */
+function RailSpacesIcon() {
   return (
-    <svg viewBox="0 -960 960 960" width="14" height="14" fill="currentColor" aria-hidden>
-      <path d="M160-440v-295.38q0-27.62 18.5-46.12Q197-800 224.62-800H440v360H160Zm240-40Zm120-320h215.38q27.62 0 46.12 18.5Q800-763 800-735.13V-600H520v-200Zm0 640v-360h280v295.38q0 27.62-18.5 46.12Q763-160 735.38-160H520ZM160-360h280v200H224.62q-27.62 0-46.12-18.5Q160-197 160-224.87V-360Zm240 40Zm160-320Zm0 160Zm-360 0h200v-280H224.62q-10.77 0-17.7 6.92-6.92 6.93-6.92 17.7V-480Zm360-160h200v-95.38q0-10.77-6.92-17.7-6.93-6.92-17.7-6.92H560v120Zm0 160v280h175.38q10.77 0 17.7-6.92 6.92-6.93 6.92-17.7V-480H560ZM200-320v95.38q0 10.77 6.92 17.7 6.93 6.92 17.7 6.92H400v-120H200Z" />
+    <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+      <rect x="3.5" y="3.5" width="7" height="7" rx="1.5" />
+      <rect x="13.5" y="3.5" width="7" height="7" rx="1.5" />
+      <rect x="3.5" y="13.5" width="7" height="7" rx="1.5" />
+      <rect x="13.5" y="13.5" width="7" height="7" rx="1.5" />
     </svg>
   );
 }
 
-function ConnectionsIcon() {
+function RailHostsIcon() {
   return (
-    <svg viewBox="0 -960 960 960" width="14" height="14" fill="currentColor" aria-hidden>
-      <path d="M55.39-150.77v-60h849.22v60H55.39Zm116.92-100q-30.31 0-51.31-21-21-21-21-51.31v-415.38q0-30.31 21-51.31 21-21 51.31-21h615.38q30.31 0 51.31 21 21 21 21 51.31v415.38q0 30.31-21 51.31-21 21-51.31 21H172.31Zm0-60h615.38q4.62 0 8.46-3.84 3.85-3.85 3.85-8.47v-415.38q0-4.62-3.85-8.46-3.84-3.85-8.46-3.85H172.31q-4.62 0-8.46 3.85-3.85 3.84-3.85 8.46v415.38q0 4.62 3.85 8.47 3.84 3.84 8.46 3.84Zm-12.31 0v-440 440Z" />
+    <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+      <rect x="3" y="4" width="18" height="6.5" rx="1.5" />
+      <rect x="3" y="13.5" width="18" height="6.5" rx="1.5" />
+      <path d="M7 7.25h.01M7 16.75h.01" strokeLinecap="round" strokeWidth="2.6" />
     </svg>
   );
 }
 
-function SearchIcon() {
+function RailSnippetsIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <rect x="3" y="4" width="18" height="16" rx="2.5" />
+      <path d="m7.5 10 3 2-3 2M13 15h4" />
+    </svg>
+  );
+}
+
+/** The panel's outline with its divider: shows or hides the list beside the rail. */
+function PanelIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
+      <rect x="3.5" y="4.5" width="17" height="15" rx="2.5" />
+      <path d="M9.5 4.5v15" />
+    </svg>
+  );
+}
+
+function PlusIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
+      <path d="M12 5v14M5 12h14" />
+    </svg>
+  );
+}
+
+function SearchIcon({ size = 14 }: { size?: number }) {
   return (
     <svg
       className="sidebar-search-icon"
       viewBox="0 0 24 24"
-      width="14"
-      height="14"
+      width={size}
+      height={size}
       fill="none"
       stroke="currentColor"
       strokeWidth="2"
@@ -82,16 +116,6 @@ function SearchIcon() {
     >
       <circle cx="11" cy="11" r="7" />
       <path d="m20 20-3.5-3.5" />
-    </svg>
-  );
-}
-
-/** A prompt: a saved command. */
-function SnippetsIcon() {
-  return (
-    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-      <rect x="3" y="4" width="18" height="16" rx="2" />
-      <path d="m7 10 3 2-3 2M12 15h5" />
     </svg>
   );
 }
@@ -112,15 +136,6 @@ function FolderIcon() {
   return (
     <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
       <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" />
-    </svg>
-  );
-}
-
-/** A spark: the agents at work in the spaces. */
-function AgentsIcon() {
-  return (
-    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-      <path d="M12 3v4M12 17v4M3 12h4M17 12h4M6.3 6.3l2.5 2.5M15.2 15.2l2.5 2.5M6.3 17.7l2.5-2.5M15.2 8.8l2.5-2.5" />
     </svg>
   );
 }
@@ -157,7 +172,7 @@ function MessageIcon() {
 
 function GearIcon() {
   return (
-    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden>
+    <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
       <circle cx="12" cy="12" r="3.2" />
       <path d="M19.4 15a1.6 1.6 0 0 0 .32 1.77l.06.06a1.9 1.9 0 1 1-2.7 2.7l-.05-.06a1.6 1.6 0 0 0-1.78-.32 1.6 1.6 0 0 0-.97 1.47V21a1.9 1.9 0 0 1-3.8 0v-.1a1.6 1.6 0 0 0-1.04-1.46 1.6 1.6 0 0 0-1.77.32l-.06.06a1.9 1.9 0 1 1-2.7-2.7l.06-.06a1.6 1.6 0 0 0 .32-1.77 1.6 1.6 0 0 0-1.47-.98H3a1.9 1.9 0 0 1 0-3.8h.1a1.6 1.6 0 0 0 1.46-1.03 1.6 1.6 0 0 0-.32-1.78l-.06-.05a1.9 1.9 0 1 1 2.7-2.7l.06.06a1.6 1.6 0 0 0 1.77.32H9a1.6 1.6 0 0 0 .97-1.47V3a1.9 1.9 0 1 1 3.8 0v.1a1.6 1.6 0 0 0 .97 1.47 1.6 1.6 0 0 0 1.78-.32l.05-.06a1.9 1.9 0 1 1 2.7 2.7l-.06.06a1.6 1.6 0 0 0-.32 1.77V9a1.6 1.6 0 0 0 1.47.97H21a1.9 1.9 0 0 1 0 3.8h-.1a1.6 1.6 0 0 0-1.47.97Z" />
     </svg>
@@ -177,25 +192,6 @@ const NO_PINS: string[] = [];
 /** Statuses worth a dot on the other mode's switch: something over there is
  *  waiting to be looked at. */
 const NOTICE: string[] = ["ai_waiting", "ai_done", "error"];
-
-/** Points the way the panel would move, so it reads as its own action. */
-function ChevronIcon({ dir }: { dir: "left" | "right" }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      width="14"
-      height="14"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden
-    >
-      <path d={dir === "left" ? "m14 7-5 5 5 5" : "m10 7 5 5-5 5"} />
-    </svg>
-  );
-}
 
 /**
  * Alphabetical throughout the sidebar: the lists come back in insertion order,
@@ -221,9 +217,15 @@ interface Menu {
 
 interface Props {
   onOpenQuickSearch: () => void;
-  /** Opens Settings, at the given section (Terminal when none). */
-  onOpenSettings: (section?: SectionId) => void;
 }
+
+/** The panel's heading for each thing the rail can put in front. */
+const PANEL_TITLES: Record<ShellPanel, string> = {
+  spaces: "Spaces",
+  hosts: "Hosts",
+  snippets: "Snippets",
+  settings: "Settings",
+};
 
 /** Bring a terminal forward wherever it is: its workspace, then its tab. */
 function goToTerminal(row: Pick<AgentRow, "workspaceId" | "terminalId">) {
@@ -233,10 +235,14 @@ function goToTerminal(row: Pick<AgentRow, "workspaceId" | "terminalId">) {
   else whenWorkspaceReady(row.workspaceId, (h) => h.focusTerminal(row.terminalId));
 }
 
-export function Sidebar({ onOpenQuickSearch, onOpenSettings }: Props) {
+export function Sidebar({ onOpenQuickSearch }: Props) {
   const workspaces = useWorkspacesStore((s) => s.workspaces);
   const mode = useWorkspacesStore((s) => s.mode);
   const setMode = useWorkspacesStore((s) => s.setMode);
+  const panel = useShellPanel();
+  const openSettings = useShellStore((s) => s.openSettings);
+  const closeSettings = useShellStore((s) => s.closeSettings);
+  const showSnippets = useShellStore((s) => s.showSnippets);
   const titles = useAgentsStore((s) => s.titles);
   const agentSince = useAgentsStore((s) => s.since);
   // Re-render twice a minute so "working 3m" keeps counting.
@@ -611,8 +617,8 @@ export function Sidebar({ onOpenQuickSearch, onOpenSettings }: Props) {
           : []),
         { separator: true, label: "" },
         { label: "Presets…", onClick: () => setManagingPresets(true) },
-        { label: "Default SSH key and shell…", onClick: () => onOpenSettings("terminal") },
-        { label: "Backup and restore…", onClick: () => onOpenSettings("advanced") },
+        { label: "Default SSH key and shell…", onClick: () => openSettings("terminal") },
+        { label: "Backup and restore…", onClick: () => openSettings("advanced") },
       ],
     });
   };
@@ -675,18 +681,6 @@ export function Sidebar({ onOpenQuickSearch, onOpenSettings }: Props) {
   // heard of it sees spaces and nothing else.
   const spacesContent = (
     <>
-      <div className="sidebar-section-title">
-        <span className="section-label">
-          <WorkspacesIcon />
-          Spaces
-        </span>
-        <span className="section-actions">
-          <button title="Open a folder as a space" onClick={openFolder}>
-            <FolderIcon />
-          </button>
-          <button title="New space: a terminal where you were, named after its folder" onClick={() => newSpaceHere().catch(() => {})}>＋</button>
-        </span>
-      </div>
       {orderedSpaces.map((w) => {
         const count = byWorkspace[w.id]?.length ?? 0;
         return (
@@ -705,14 +699,20 @@ export function Sidebar({ onOpenQuickSearch, onOpenSettings }: Props) {
               .join("\n")}
           >
             <span
-              className="host-avatar"
+              className="host-avatar bullet"
               style={{ "--host-color": spaceColor(w, tagColors) } as React.CSSProperties}
             >
               {spaceName(w).charAt(0).toUpperCase()}
             </span>
-            <span className="item-name">{spaceName(w)}</span>
-            {pinnedSpaces.includes(w.id) && <PinIcon />}
-            {branches[w.id] && <span className="space-branch">{branches[w.id]}</span>}
+            {/* The branch under the name, not beside it: beside it, a long
+                branch and a long name both lost their ends to one ellipsis. */}
+            <span className="host-text">
+              <span className="item-name">
+                {spaceName(w)}
+                {pinnedSpaces.includes(w.id) && <PinIcon />}
+              </span>
+              {branches[w.id] && <span className="host-address space-branch">{branches[w.id]}</span>}
+            </span>
             {/* Only a space with terminals open has a state worth a dot. */}
             {count > 0 && <span className={`status-dot ${workspaceDot(w)}`} />}
           </div>
@@ -723,88 +723,103 @@ export function Sidebar({ onOpenQuickSearch, onOpenSettings }: Props) {
           <div className="sidebar-item sidebar-empty">No matching spaces</div>
         ) : (
           <button className="sidebar-cta" onClick={openFolder}>
-            ＋ Open a project folder
+            <PlusIcon />
+            Open a project folder
           </button>
         ))}
 
       {(claudeInstalled || agentList.length > 0) && (
         <>
           <div className="sidebar-section-title">
-            <span className="section-label">
-              <AgentsIcon />
-              Agents
+            <span className="section-label">Agents</span>
+            <span className="section-actions">
+              {agentList.length > 0 && (
+                <button title="Message agents…" onClick={() => setMessaging([])}>
+                  <MessageIcon />
+                </button>
+              )}
+              {/* A team starts here once there is none: an empty Teams heading
+                  under every agent list was a section most people never use. */}
+              {teams.length === 0 && agentList.length > 1 && (
+                <button title="New team: agents that work on one task" onClick={() => setCreatingTeam(true)}>
+                  <TeamsIcon />
+                </button>
+              )}
             </span>
-            {agentList.length > 0 && (
-              <button title="Message agents…" onClick={() => setMessaging([])}>
-                <MessageIcon />
-              </button>
-            )}
           </div>
           {shownAgents.length === 0 && (
             <div className="sidebar-item sidebar-empty">
               {agentQuery ? "No matching agents" : "No Claude sessions running"}
             </div>
           )}
-          {[{ group: "pinned" as const, label: "Pinned" }, ...AGENT_GROUPS].map(({ group, label }) => {
-            const agentOrder = pinnedFirst(shownAgents, pinnedAgents, (r) => r.terminalId);
-            const list =
-              group === "pinned"
-                ? agentOrder.pinned
-                : agentOrder.rest.filter((r) => r.group === group);
-            if (!list.length) return null;
-            return (
-              <div key={group}>
-                <div className="agent-group">
-                  {label}
-                  <span>{list.length}</span>
-                </div>
-                {list.map((r) => (
-                  <div
-                    key={r.terminalId}
-                    className="sidebar-item agent-item"
-                    onClick={() => goToTerminal(r)}
-                    onContextMenu={(e) => agentMenu(e, r)}
-                    title={[r.tooltip, `${r.title}\n${r.place}`].filter(Boolean).join("\n")}
-                  >
-                    <span className={`status-dot ${r.status}`} />
-                    <span className="host-text">
-                      <span className="item-name">{r.title}</span>
-                      <span className="host-address">
-                        {queuedMessages[r.terminalId]?.length
-                          ? `${r.place} · ${queuedMessages[r.terminalId].length} message${
-                              queuedMessages[r.terminalId].length > 1 ? "s" : ""
-                            } waiting`
-                          : [r.place, shortAgo(r.since)].filter(Boolean).join(" · ")}
-                      </span>
-                    </span>
-                    <button
-                      className="agent-msg"
-                      title="Message this agent…"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setMessaging([r.terminalId]);
-                      }}
-                    >
-                      <MessageIcon />
-                    </button>
-                  </div>
-                ))}
-              </div>
-            );
-          })}
+          {/* One line through every agent, each one a stop on it, grouped by
+              what it needs from you. The line is drawn by .agent-line, so it
+              runs unbroken from the first group to the last. */}
+          {shownAgents.length > 0 && (
+            <div className="agent-line">
+              {[{ group: "pinned" as const, label: "Pinned" }, ...AGENT_GROUPS].map(({ group, label }) => {
+                const agentOrder = pinnedFirst(shownAgents, pinnedAgents, (r) => r.terminalId);
+                const list =
+                  group === "pinned"
+                    ? agentOrder.pinned
+                    : agentOrder.rest.filter((r) => r.group === group);
+                if (!list.length) return null;
+                return (
+                  <Fragment key={group}>
+                    <div className="agent-group">
+                      {label}
+                      <span>{list.length}</span>
+                    </div>
+                    {list.map((r) => {
+                      const queued = queuedMessages[r.terminalId]?.length ?? 0;
+                      return (
+                        <div
+                          key={r.terminalId}
+                          className={`sidebar-item agent-item station ${r.group}`}
+                          onClick={() => goToTerminal(r)}
+                          onContextMenu={(e) => agentMenu(e, r)}
+                          title={[r.tooltip, `${r.title}\n${r.place}`].filter(Boolean).join("\n")}
+                        >
+                          <span className={`status-dot station-stop ${r.status}`} />
+                          <span className="host-text">
+                            <span className="item-name">{r.title}</span>
+                            <span className="host-address">
+                              {queued
+                                ? `${r.place} · ${queued} message${queued > 1 ? "s" : ""} waiting`
+                                : r.place}
+                            </span>
+                          </span>
+                          <span className="station-time">{shortAgo(r.since)}</span>
+                          <button
+                            className="agent-msg"
+                            title="Message this agent…"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setMessaging([r.terminalId]);
+                            }}
+                          >
+                            <MessageIcon />
+                          </button>
+                        </div>
+                      );
+                    })}
+                  </Fragment>
+                );
+              })}
+            </div>
+          )}
         </>
       )}
 
-      {/* Teams: agents across spaces working on one task. Shown where Claude
-          is, like the agents list. */}
-      {(claudeInstalled || teams.length > 0) && (
+      {/* Teams: agents across spaces working on one task. Listed once there is
+          one; the first is made from the Agents heading. */}
+      {teams.length > 0 && (
         <>
           <div className="sidebar-section-title">
-            <span className="section-label">
-              <TeamsIcon />
-              Teams
-            </span>
-            <button title="New team" onClick={() => setCreatingTeam(true)}>＋</button>
+            <span className="section-label">Teams</span>
+            <button title="New team" onClick={() => setCreatingTeam(true)}>
+              <PlusIcon />
+            </button>
           </div>
           {teams.map((t) => {
             const statuses = t.members.flatMap((m) =>
@@ -829,47 +844,176 @@ export function Sidebar({ onOpenQuickSearch, onOpenSettings }: Props) {
               </div>
             );
           })}
-          {teams.length === 0 && (
-            <div className="sidebar-item sidebar-empty">
-              Group agents that work on one task
-            </div>
-          )}
         </>
       )}
     </>
   );
 
-  // The switch between the two halves. Each side remembers what it had in
-  // front (see `setMode`), and sessions on the other side keep running.
-  const modeSwitch = (
-    <div className="mode-switch" role="tablist" aria-label="Mode">
-      <button
-        role="tab"
-        aria-selected={mode === "spaces"}
-        className={mode === "spaces" ? "active" : ""}
-        onClick={() => setMode("spaces")}
-        title="Spaces: your projects and their agents"
-      >
-        <WorkspacesIcon />
-        <span className="mode-label">Spaces</span>
-        {mode !== "spaces" && spacesNotice && <span className={`status-dot ${spacesNotice}`} />}
-      </button>
-      <button
-        role="tab"
-        aria-selected={mode === "hosts"}
-        className={mode === "hosts" ? "active" : ""}
-        onClick={() => setMode("hosts")}
-        title="Hosts: SSH hosts, snippets and presets"
-      >
-        <ConnectionsIcon />
-        <span className="mode-label">Hosts</span>
-        {mode !== "hosts" && hostsNotice && <span className={`status-dot ${hostsNotice}`} />}
-      </button>
-    </div>
+  // Hosts mode: the ssh side. Snippets have their own place on the rail now,
+  // so this list is the hosts and nothing else.
+  const hostsContent = (
+    <>
+      {connectionFolders.map(([folder, list]) => (
+        <div key={folder || "_root"}>
+          {folder && (
+            <div
+              className="sidebar-folder"
+              onClick={() => toggleFolder(folder)}
+              title={isCollapsed(folder) ? "Expand" : "Collapse"}
+            >
+              <span className={`folder-caret${isCollapsed(folder) ? "" : " open"}`} aria-hidden>
+                <svg viewBox="0 0 10 10" width="10" height="10">
+                  <path d="M3.5 2 6.5 5l-3 3" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </span>
+              {folder}
+              <span className="folder-count">{list.length}</span>
+            </div>
+          )}
+          {!isCollapsed(folder) && list.map((c) => {
+            const open = openHosts[c.id];
+            return (
+              <div
+                key={c.id}
+                className="sidebar-item host-item"
+                draggable
+                onDragStart={(e) => {
+                  setDraggedConnection(c);
+                  // "move" (not "copy") so no platform + badge rides along;
+                  // it also matches the dropEffect FlexLayout sets on hover.
+                  e.dataTransfer.effectAllowed = "move";
+                  e.dataTransfer.setData(CONNECTION_DRAG_TYPE, c.id);
+                  e.dataTransfer.setData("text/plain", c.name);
+                  e.dataTransfer.setDragImage(makeDragImage(c.name), 16, 18);
+                }}
+                onDragEnd={() => {
+                  setDraggedConnection(null);
+                  dragImageRef.current?.remove();
+                  dragImageRef.current = null;
+                }}
+                // One click connects. The second click of a double-click is
+                // dropped: opening used to take a double-click, and the first
+                // click's terminal is not saved yet when the second lands, so
+                // the habit would otherwise open the host twice.
+                onClick={(e) => {
+                  if (e.detail <= 1) goToConnection(c);
+                }}
+                onContextMenu={(e) => connectionMenu(e, c)}
+                title={[
+                  c.name,
+                  hostLine(c, connections),
+                  c.forwards.length ? `Forwards: ${c.forwards.map(forwardLabel).join(", ")}` : "",
+                  c.tags.length ? c.tags.join(", ") : "",
+                  open
+                    ? `${HOST_STATE[open.status] ?? "Open"} in ${open.count} tab${open.count > 1 ? "s" : ""}`
+                    : "",
+                ]
+                  .filter(Boolean)
+                  .join("\n")}
+              >
+                {/* Tags no longer get a line of chips here: the first one
+                    colours the bullet, all of them are in the tooltip and the
+                    search, and the row stays one host tall. */}
+                <span
+                  className={`host-avatar bullet${c.tags.length ? "" : " untagged"}`}
+                  style={
+                    c.tags.length
+                      ? ({ "--host-color": tagColor(c.tags[0], tagColors) } as React.CSSProperties)
+                      : undefined
+                  }
+                >
+                  {hostInitial(c.name)}
+                </span>
+                <span className="host-text">
+                  <span className="item-name">{c.name}</span>
+                  <span className="host-address">{hostLine(c, connections)}</span>
+                </span>
+                {open && <span className={`status-dot ${open.status}`} />}
+                {/* The other way into a host, beside the click that opens
+                    its terminal: its files, in a tab of their own. */}
+                <button
+                  className="host-files-btn"
+                  title="Browse files (SFTP)"
+                  draggable={false}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    openHostFiles(c);
+                  }}
+                >
+                  <FolderIcon />
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      ))}
+      {filteredConnections.length === 0 &&
+        (wsSearch ? (
+          <div className="sidebar-item sidebar-empty">No matching hosts</div>
+        ) : (
+          <button className="sidebar-cta" onClick={() => setCreatingConnection(true)}>
+            <PlusIcon />
+            Add your first host
+          </button>
+        ))}
+    </>
   );
 
-  // Menus and dialogs belong to both layouts: the rail keeps the workspace
-  // context menu, so it needs the same editors behind it.
+  const snippetsContent = (
+    <>
+      {filteredSnippets.map((s) => (
+        <div
+          key={s.id}
+          className="sidebar-item host-item snippet-item"
+          // Pastes, never runs: a click in a list is too easy to make by
+          // accident for the command to execute on it. Running is in the
+          // context menu, one deliberate step further.
+          onClick={(e) => {
+            if (e.detail <= 1) runSnippet(s, false);
+          }}
+          onContextMenu={(e) => snippetMenu(e, s)}
+          title={[s.name, s.command, s.description, "Click to paste into the terminal you were in; right-click to run it."]
+            .filter(Boolean)
+            .join("\n\n")}
+        >
+          <span className="host-avatar untagged snippet-glyph">{"›_"}</span>
+          <span className="host-text">
+            <span className="item-name">{s.name}</span>
+            <span className="host-address snippet-line">{s.command.split("\n")[0]}</span>
+          </span>
+          {targetHosts(s, connections).length > 0 && (
+            <button
+              className="snippet-run"
+              title={`Run on ${hostsLabel(targetHosts(s, connections))}…`}
+              onClick={(e) => {
+                e.stopPropagation();
+                askRunOnTargets(s);
+              }}
+            >
+              <svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor" aria-hidden>
+                <path d="M7 4.5v15l12-7.5Z" />
+              </svg>
+            </button>
+          )}
+        </div>
+      ))}
+      {filteredSnippets.length === 0 &&
+        (wsSearch ? (
+          <div className="sidebar-item sidebar-empty">No matching snippets</div>
+        ) : (
+          <button className="sidebar-cta" onClick={() => setCreatingSnippet(true)}>
+            <PlusIcon />
+            Save a command as a snippet
+          </button>
+        ))}
+      {snippetNotice && (
+        <div className="sidebar-item sidebar-empty" role="status">{snippetNotice}</div>
+      )}
+    </>
+  );
+
+  // Menus and dialogs belong to every layout: the collapsed rail keeps the
+  // workspace and host context menus, so it needs the editors behind them.
   const overlays = (
     <>
       {menu && <ContextMenu {...menu} onClose={() => setMenu(null)} />}
@@ -932,310 +1076,247 @@ export function Sidebar({ onOpenQuickSearch, onOpenSettings }: Props) {
     </>
   );
 
-  if (collapsed) {
-    return (
-      <div className="sidebar collapsed">
-        {/* No field fits at this width, so search becomes the one thing it can
-            still be here: the way into the go-to-anything palette. */}
-        <button
-          className="rail-btn"
-          title={`Go to anything (${QUICK_SEARCH_HINT})`}
-          onClick={onOpenQuickSearch}
-        >
-          <SearchIcon />
-        </button>
-        {modeSwitch}
-        <div className="rail-divider" />
+  // ---------- Rail ----------
 
-        <ScrollArea className="rail-content">
-          {mode === "hosts" ? (
-            filteredConnections.map((c) => (
-              <button
-                key={c.id}
-                className="rail-btn rail-host"
-                title={`${c.name}\n${hostLine(c, connections)}`}
-                onClick={() => goToConnection(c)}
-                onContextMenu={(e) => connectionMenu(e, c)}
-              >
-                <span
-                  className={`host-avatar${c.tags.length ? "" : " untagged"}`}
-                  style={
-                    c.tags.length
-                      ? ({ "--host-color": tagColor(c.tags[0], tagColors) } as React.CSSProperties)
-                      : undefined
-                  }
-                >
-                  {hostInitial(c.name)}
-                </span>
-                {openHosts[c.id] && <span className={`status-dot ${openHosts[c.id].status}`} />}
+  // Snippets and Settings have no collapsed form (a command or a settings page
+  // cannot be told apart by an initial), so asking for either shows the panel
+  // without changing the remembered choice to keep it folded.
+  const panelShown = !collapsed || panel === "snippets" || panel === "settings";
+
+  const pick = (target: ShellPanel) => {
+    // The item already in front folds and unfolds the list, the way an
+    // activity bar does: one target for "less of this".
+    if (target === panel && (target === "spaces" || target === "hosts")) {
+      toggleCollapsed();
+      return;
+    }
+    if (target === panel) {
+      if (target === "settings") closeSettings();
+      else showSnippets(false);
+      return;
+    }
+    if (target === "settings") {
+      openSettings();
+      return;
+    }
+    if (target === "snippets") {
+      showSnippets(true);
+      return;
+    }
+    closeSettings();
+    showSnippets(false);
+    setMode(target);
+  };
+
+  const railItems: { id: ShellPanel; label: string; icon: React.ReactNode; notice?: string | null }[] = [
+    {
+      id: "spaces",
+      label: "Spaces: your projects and their agents",
+      icon: <RailSpacesIcon />,
+      // A dot for the side that is not in front, when something there wants
+      // looking at. Without it, Claude asking a question in a space goes
+      // unseen from hosts mode.
+      notice: mode !== "spaces" ? spacesNotice : null,
+    },
+    {
+      id: "hosts",
+      label: "Hosts: SSH hosts and their files",
+      icon: <RailHostsIcon />,
+      notice: mode !== "hosts" ? hostsNotice : null,
+    },
+    { id: "snippets", label: "Snippets: saved commands", icon: <RailSnippetsIcon /> },
+  ];
+
+  // The white disc is one element that travels to whichever item is current,
+  // so a change of place reads as movement rather than as two blinks.
+  const railRef = useRef<HTMLElement>(null);
+  const [disc, setDisc] = useState<number | null>(null);
+  useLayoutEffect(() => {
+    const rail = railRef.current;
+    if (!rail) return;
+    const place = () => {
+      const target = rail.querySelector<HTMLElement>(`[data-rail="${panel}"]`);
+      setDisc(target ? target.offsetTop : null);
+    };
+    place();
+    const observer = new ResizeObserver(place);
+    observer.observe(rail);
+    return () => observer.disconnect();
+  }, [panel, collapsed]);
+
+  const rail = (
+    <nav className="rail" ref={railRef} aria-label="Sections">
+      {disc !== null && (
+        <span className="rail-disc" style={{ transform: `translateY(${disc}px)` }} aria-hidden />
+      )}
+      {railItems.map((item) => (
+        <button
+          key={item.id}
+          data-rail={item.id}
+          className={`rail-btn${panel === item.id ? " active" : ""}`}
+          aria-current={panel === item.id ? "page" : undefined}
+          title={item.label}
+          onClick={() => pick(item.id)}
+        >
+          {item.icon}
+          {item.notice && <span className={`rail-notice ${item.notice}`} />}
+        </button>
+      ))}
+
+      {/* Folded, the rail keeps what the panel listed, as bullets: spaces or
+          hosts by their initial, in their colour, the current one ringed. */}
+      {collapsed && (panel === "spaces" || panel === "hosts") ? (
+        <>
+          <div className="rail-divider" />
+          <ScrollArea className="rail-content">
+            {panel === "hosts"
+              ? filteredConnections.map((c) => (
+                  <button
+                    key={c.id}
+                    className="rail-bullet"
+                    title={`${c.name}\n${hostLine(c, connections)}`}
+                    onClick={() => goToConnection(c)}
+                    onContextMenu={(e) => connectionMenu(e, c)}
+                  >
+                    <span
+                      className={`host-avatar bullet${c.tags.length ? "" : " untagged"}`}
+                      style={
+                        c.tags.length
+                          ? ({ "--host-color": tagColor(c.tags[0], tagColors) } as React.CSSProperties)
+                          : undefined
+                      }
+                    >
+                      {hostInitial(c.name)}
+                    </span>
+                    {openHosts[c.id] && <span className={`status-dot ${openHosts[c.id].status}`} />}
+                  </button>
+                ))
+              : orderedSpaces.map((w) => (
+                  <button
+                    key={w.id}
+                    className={`rail-bullet${w.id === activeId ? " active" : ""}`}
+                    title={[spaceName(w), branches[w.id] ? `On ${branches[w.id]}` : ""].filter(Boolean).join("\n")}
+                    onClick={() => openWorkspace(w.id)}
+                    onContextMenu={(e) => workspaceMenu(e, w)}
+                  >
+                    <span
+                      className="host-avatar bullet"
+                      style={{ "--host-color": spaceColor(w, tagColors) } as React.CSSProperties}
+                    >
+                      {spaceName(w).charAt(0).toUpperCase()}
+                    </span>
+                    {byWorkspace[w.id]?.length ? (
+                      <span className={`status-dot ${workspaceDot(w)}`} />
+                    ) : null}
+                  </button>
+                ))}
+            {panel === "spaces" && (
+              <button className="rail-btn rail-add" title="Open a folder as a space" onClick={openFolder}>
+                <PlusIcon />
               </button>
-            ))
-          ) : (
-          <>
-          {orderedSpaces.map((w) => (
-            <div
-              key={w.id}
-              className={`rail-item${w.id === activeId ? " active" : ""}`}
-              onClick={() => openWorkspace(w.id)}
-              onContextMenu={(e) => workspaceMenu(e, w)}
-              title={w.tags.length ? `${spaceName(w)}\n${w.tags.join(", ")}` : spaceName(w)}
-              // The pill takes the colour of its first tag, which is the only
-              // colour a workspace has now; untagged ones fall back to the accent.
-              style={
-                w.tags.length
-                  ? ({ "--rail-color": tagColor(w.tags[0], tagColors) } as React.CSSProperties)
-                  : undefined
-              }
-            >
-              {byWorkspace[w.id]?.length ? (
-                <span className="rail-count">{byWorkspace[w.id].length}</span>
-              ) : null}
-              <span className="rail-name">{spaceName(w)}</span>
-              <span className={`status-dot ${workspaceDot(w)}`} />
-            </div>
-          ))}
-          <button
-            className="rail-btn rail-add"
-            title="Open a folder as a space"
-            onClick={openFolder}
-          >
-            ＋
-          </button>
-          </>
-          )}
-        </ScrollArea>
+            )}
+          </ScrollArea>
+        </>
+      ) : (
+        <div className="rail-gap" />
+      )}
 
-        <button className="rail-btn" title="Settings" onClick={() => onOpenSettings()}>
-          <GearIcon />
+      {/* No field fits in the rail, so search is the way into the
+          go-to-anything palette, which the same combo also opens. */}
+      <button className="rail-btn" title={`Go to anything (${QUICK_SEARCH_HINT})`} onClick={onOpenQuickSearch}>
+        <SearchIcon size={19} />
+      </button>
+      <button
+        data-rail="settings"
+        className={`rail-btn${panel === "settings" ? " active" : ""}`}
+        aria-current={panel === "settings" ? "page" : undefined}
+        title="Settings"
+        onClick={() => pick("settings")}
+      >
+        <GearIcon />
+      </button>
+      <button
+        className="rail-btn rail-toggle"
+        title={collapsed ? "Show the list" : "Hide the list"}
+        aria-pressed={!collapsed}
+        onClick={toggleCollapsed}
+      >
+        <PanelIcon />
+      </button>
+    </nav>
+  );
+
+  // ---------- Panel ----------
+
+  const panelActions =
+    panel === "spaces" ? (
+      <>
+        <button className="icon-btn" title="Open a folder as a space" onClick={openFolder}>
+          <FolderIcon />
         </button>
         <button
-          className="rail-btn rail-toggle"
-          title="Expand sidebar"
-          onClick={toggleCollapsed}
+          className="icon-btn"
+          title="New space: a terminal where you were, named after its folder"
+          onClick={() => newSpaceHere().catch(() => {})}
         >
-          <ChevronIcon dir="right" />
+          <PlusIcon />
         </button>
-
-        {overlays}
-      </div>
-    );
-  }
+      </>
+    ) : panel === "hosts" ? (
+      <>
+        {/* One menu for everything about hosts that is not a host, so the
+            heading keeps two buttons however many of these there get to be. */}
+        <button className="icon-btn" title="More for hosts" onClick={hostsMenu}>
+          <MoreIcon />
+        </button>
+        <button className="icon-btn" title="New host" onClick={() => setCreatingConnection(true)}>
+          <PlusIcon />
+        </button>
+      </>
+    ) : panel === "snippets" ? (
+      <button className="icon-btn" title="New snippet" onClick={() => setCreatingSnippet(true)}>
+        <PlusIcon />
+      </button>
+    ) : null;
 
   return (
-    <div className="sidebar">
-      {modeSwitch}
-      <div className="sidebar-search">
-        <SearchIcon />
-        <input
-          {...noAutoAssist}
-          placeholder={mode === "spaces" ? "Search spaces…" : "Search hosts…"}
-          value={wsSearch}
-          onChange={(e) => setWsSearch(e.target.value)}
-        />
-        {/* The field filters the lists below; the badge is the way into the
-            go-to-anything palette, which the same combo also opens. */}
-        <button
-          className="sidebar-search-hint"
-          title="Go to anything"
-          onClick={onOpenQuickSearch}
-        >
-          {QUICK_SEARCH_HINT}
-        </button>
-      </div>
+    <div className={`sidebar${panelShown ? "" : " collapsed"}`}>
+      {rail}
+      <aside className="panel" aria-hidden={!panelShown} inert={!panelShown ? true : undefined}>
+        <div className="panel-inner">
+          <header className="panel-head">
+            <h1>{PANEL_TITLES[panel]}</h1>
+            <span className="panel-actions">{panelActions}</span>
+          </header>
 
-      <ScrollArea className="sidebar-content">
-        {mode === "spaces" ? (
-          spacesContent
-        ) : (
-        <>
-        {/* Hosts mode: the ssh side. Hosts first, since reaching a server is
-            what this side is for; snippets and presets are ways of working
-            with them afterwards. */}
-        <div className="sidebar-section-title">
-          <span className="section-label">
-            <ConnectionsIcon />
-            Hosts
-          </span>
-          <span className="section-actions">
-            {/* One menu for everything about hosts that is not a host, so the
-                heading keeps two buttons however many of these there get to be. */}
-            <button title="More for hosts" onClick={hostsMenu}>
-              <MoreIcon />
-            </button>
-            <button title="New host" onClick={() => setCreatingConnection(true)}>＋</button>
-          </span>
-        </div>
-        {connectionFolders.map(([folder, list]) => (
-          <div key={folder || "_root"}>
-            {folder && (
-              <div
-                className="sidebar-folder"
-                onClick={() => toggleFolder(folder)}
-                title={isCollapsed(folder) ? "Expand" : "Collapse"}
-              >
-                <span className="folder-caret">
-                  {isCollapsed(folder) ? "▸" : "▾"}
-                </span>
-                {folder}
-                <span className="folder-count">{list.length}</span>
-              </div>
-            )}
-            {!isCollapsed(folder) && list.map((c) => {
-              const open = openHosts[c.id];
-              return (
-                <div
-                  key={c.id}
-                  className="sidebar-item host-item"
-                  draggable
-                  onDragStart={(e) => {
-                    setDraggedConnection(c);
-                    // "move" (not "copy") so no platform + badge rides along;
-                    // it also matches the dropEffect FlexLayout sets on hover.
-                    e.dataTransfer.effectAllowed = "move";
-                    e.dataTransfer.setData(CONNECTION_DRAG_TYPE, c.id);
-                    e.dataTransfer.setData("text/plain", c.name);
-                    e.dataTransfer.setDragImage(makeDragImage(c.name), 16, 18);
-                  }}
-                  onDragEnd={() => {
-                    setDraggedConnection(null);
-                    dragImageRef.current?.remove();
-                    dragImageRef.current = null;
-                  }}
-                  // One click connects. The second click of a double-click is
-                  // dropped: opening used to take a double-click, and the first
-                  // click's terminal is not saved yet when the second lands, so
-                  // the habit would otherwise open the host twice.
-                  onClick={(e) => {
-                    if (e.detail <= 1) goToConnection(c);
-                  }}
-                  onContextMenu={(e) => connectionMenu(e, c)}
-                  title={[
-                    c.name,
-                    hostLine(c, connections),
-                    c.forwards.length ? `Forwards: ${c.forwards.map(forwardLabel).join(", ")}` : "",
-                    c.tags.length ? c.tags.join(", ") : "",
-                    open
-                      ? `${HOST_STATE[open.status] ?? "Open"} in ${open.count} tab${open.count > 1 ? "s" : ""}`
-                      : "",
-                  ]
-                    .filter(Boolean)
-                    .join("\n")}
-                  style={folder ? { paddingLeft: 24 } : undefined}
-                >
-                  {/* Tags no longer get a line of chips here: the first one
-                      colours the avatar, all of them are in the tooltip and
-                      the search, and the row stays one host tall. */}
-                  <span
-                    className={`host-avatar${c.tags.length ? "" : " untagged"}`}
-                    style={
-                      c.tags.length
-                        ? ({ "--host-color": tagColor(c.tags[0], tagColors) } as React.CSSProperties)
-                        : undefined
-                    }
-                  >
-                    {hostInitial(c.name)}
-                  </span>
-                  <span className="host-text">
-                    <span className="item-name">{c.name}</span>
-                    <span className="host-address">{hostLine(c, connections)}</span>
-                  </span>
-                  {open && <span className={`status-dot ${open.status}`} />}
-                  {/* The other way into a host, beside the click that opens
-                      its terminal: its files, in a tab of their own. */}
-                  <button
-                    className="host-files-btn"
-                    title="Browse files (SFTP)"
-                    draggable={false}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      openHostFiles(c);
-                    }}
-                  >
-                    <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">
-                      <path d="M1.5 3.5h4l1.5 1.5h7.5v8h-13z" fill="none" stroke="currentColor" strokeWidth="1.3" />
-                    </svg>
-                  </button>
-                </div>
-              );
-            })}
-          </div>
-        ))}
-        {filteredConnections.length === 0 &&
-          (wsSearch ? (
-            <div className="sidebar-item sidebar-empty">No matching hosts</div>
+          {panel === "settings" ? (
+            <SettingsNav />
           ) : (
-            <button className="sidebar-cta" onClick={() => setCreatingConnection(true)}>
-              ＋ Add your first host
-            </button>
-          ))}
-
-        <div className="sidebar-section-title">
-          <span className="section-label">
-            <SnippetsIcon />
-            Snippets
-          </span>
-          <button title="New snippet" onClick={() => setCreatingSnippet(true)}>＋</button>
+            <>
+              <div className="sidebar-search">
+                <SearchIcon />
+                <input
+                  {...noAutoAssist}
+                  placeholder={`Search ${PANEL_TITLES[panel].toLowerCase()}…`}
+                  value={wsSearch}
+                  onChange={(e) => setWsSearch(e.target.value)}
+                />
+                {/* The field filters the lists below; the badge is the way into
+                    the go-to-anything palette, which the same combo also opens. */}
+                <button className="sidebar-search-hint" title="Go to anything" onClick={onOpenQuickSearch}>
+                  {QUICK_SEARCH_HINT}
+                </button>
+              </div>
+              {/* Keyed by the list, so changing it replays the entrance. */}
+              <ScrollArea className="sidebar-content" key={panel}>
+                <div className="panel-view">
+                  {panel === "spaces" ? spacesContent : panel === "hosts" ? hostsContent : snippetsContent}
+                </div>
+              </ScrollArea>
+            </>
+          )}
         </div>
-        {filteredSnippets.map((s) => (
-          <div
-            key={s.id}
-            className="sidebar-item host-item snippet-item"
-            // Pastes, never runs: a click in a list is too easy to make by
-            // accident for the command to execute on it. Running is in the
-            // context menu, one deliberate step further.
-            onClick={(e) => {
-              if (e.detail <= 1) runSnippet(s, false);
-            }}
-            onContextMenu={(e) => snippetMenu(e, s)}
-            title={[s.name, s.command, s.description, "Click to paste into the terminal you were in; right-click to run it."]
-              .filter(Boolean)
-              .join("\n\n")}
-          >
-            <span className="host-avatar untagged snippet-glyph">{"›_"}</span>
-            <span className="host-text">
-              <span className="item-name">{s.name}</span>
-              <span className="host-address snippet-line">{s.command.split("\n")[0]}</span>
-            </span>
-            {targetHosts(s, connections).length > 0 && (
-              <button
-                className="snippet-run"
-                title={`Run on ${hostsLabel(targetHosts(s, connections))}…`}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  askRunOnTargets(s);
-                }}
-              >
-                ▶
-              </button>
-            )}
-          </div>
-        ))}
-        {filteredSnippets.length === 0 && wsSearch && (
-          <div className="sidebar-item sidebar-empty">No matching snippets</div>
-        )}
-        {snippetNotice && (
-          <div className="sidebar-item sidebar-empty" role="status">{snippetNotice}</div>
-        )}
-
-        </>
-        )}
-      </ScrollArea>
-
-      {/* Settings where production apps keep them, bottom left: the gear in
-          the title bar read as decoration and was easy to miss. */}
-      <div className="sidebar-footer">
-        <button className="sidebar-settings" onClick={() => onOpenSettings()}>
-          <GearIcon />
-          Settings
-        </button>
-        <button
-          className="rail-btn rail-toggle"
-          title="Collapse sidebar"
-          onClick={toggleCollapsed}
-        >
-          <ChevronIcon dir="left" />
-        </button>
-      </div>
+      </aside>
 
       {overlays}
     </div>

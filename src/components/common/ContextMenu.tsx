@@ -25,12 +25,18 @@ export function ContextMenu({ x, y, items, onClose }: Props) {
     const handler = (e: MouseEvent) => {
       if (ref.current && !ref.current.contains(e.target as Node)) onClose();
     };
-    const esc = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    // Capture phase, and claimed: a menu opened over a dialog or the Settings
+    // page closes alone, before their own Escape handlers see the key.
+    const esc = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      e.preventDefault();
+      onClose();
+    };
     window.addEventListener("mousedown", handler);
-    window.addEventListener("keydown", esc);
+    window.addEventListener("keydown", esc, true);
     return () => {
       window.removeEventListener("mousedown", handler);
-      window.removeEventListener("keydown", esc);
+      window.removeEventListener("keydown", esc, true);
     };
   }, [onClose]);
 

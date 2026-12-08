@@ -3,14 +3,14 @@ import { useTerminalsStore } from "../../stores/terminals";
 import { TerminalStatsBar } from "../terminal/TerminalStatsBar";
 import { XtermView } from "../terminal/XtermView";
 
-/** Actions live in the layout tab; the pane is the terminal plus the strip of
- *  facts about it, which sits outside the xterm surface so it never competes
- *  with the shell for the top row. */
+/** Actions live in the layout tab; the pane is the terminal plus the status
+ *  bar of facts about it. The bar sits under the terminal, outside the xterm
+ *  surface, where a status bar is looked for and where it does not push the
+ *  shell's output down by a row. */
 export function TerminalPane({ terminal }: { terminal: TerminalDef }) {
   const epoch = useTerminalsStore((s) => s.epochs[terminal.id] ?? 0);
   return (
     <div className="terminal-pane">
-      <TerminalStatsBar terminalId={terminal.id} />
       <XtermView
         key={epoch}
         terminalId={terminal.id}
@@ -18,6 +18,7 @@ export function TerminalPane({ terminal }: { terminal: TerminalDef }) {
         workspaceId={terminal.workspaceId}
         shell={terminal.shell}
       />
+      <TerminalStatsBar terminalId={terminal.id} connectionId={terminal.connectionId} />
     </div>
   );
 }

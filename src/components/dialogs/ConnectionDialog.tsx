@@ -13,6 +13,7 @@ import { useSettingsStore } from "../../stores/settings";
 import { Modal } from "../common/Modal";
 import { Select } from "../common/Select";
 import { TagsField } from "../common/TagsField";
+import { ArrowRightIcon, ChevronIcon, CrossIcon } from "../common/icons";
 
 interface Props {
   connection: Connection | null; // null = create new
@@ -358,7 +359,7 @@ export function ConnectionDialog({ connection, onClose }: Props) {
         aria-expanded={startupOpen}
         onClick={() => setStartupOpen((v) => !v)}
       >
-        <span className="folder-caret">{startupOpen ? "▾" : "▸"}</span>
+        <span className={`folder-caret${startupOpen ? " open" : ""}`}><ChevronIcon size={12} /></span>
         Startup commands
         {!startupOpen && (
           <span className="hint">
@@ -382,7 +383,7 @@ export function ConnectionDialog({ connection, onClose }: Props) {
         aria-expanded={organizing}
         onClick={() => setOrganizing(!organizing)}
       >
-        <span className="folder-caret">{organizing ? "▾" : "▸"}</span>
+        <span className={`folder-caret${organizing ? " open" : ""}`}><ChevronIcon size={12} /></span>
         Organize
         {!organizing && <span className="hint">{organizeSummary}</span>}
       </button>
@@ -411,8 +412,9 @@ export function ConnectionDialog({ connection, onClose }: Props) {
                     setCreatingFolder(false);
                     patch({ folder: "" });
                   }}
+                  aria-label="Cancel the new folder"
                 >
-                  ✕
+                  <CrossIcon />
                 </button>
               </div>
             ) : (
@@ -452,7 +454,7 @@ export function ConnectionDialog({ connection, onClose }: Props) {
         aria-expanded={forwarding}
         onClick={() => setForwarding(!forwarding)}
       >
-        <span className="folder-caret">{forwarding ? "▾" : "▸"}</span>
+        <span className={`folder-caret${forwarding ? " open" : ""}`}><ChevronIcon size={12} /></span>
         Port forwarding
         {!forwarding && (
           <span className="hint">
@@ -482,7 +484,7 @@ export function ConnectionDialog({ connection, onClose }: Props) {
               />
               {f.kind !== "dynamic" ? (
                 <>
-                  <span className="forward-arrow">→</span>
+                  <span className="forward-arrow"><ArrowRightIcon /></span>
                   <input
                     {...noAutoAssist}
                     aria-label="Destination host"
@@ -508,8 +510,9 @@ export function ConnectionDialog({ connection, onClose }: Props) {
                 className="btn"
                 title="Remove this forward"
                 onClick={() => patch({ forwards: c.forwards.filter((_, j) => j !== i) })}
+                aria-label="Remove this forward"
               >
-                ✕
+                <CrossIcon />
               </button>
             </div>
           ))}

@@ -16,7 +16,56 @@ export interface AppTheme {
   terminal: ITheme;
 }
 
+/**
+ * The app's own accent: focus rings, switches, selection, the terminal cursor.
+ * A blue, because every other colour in the shell already means something:
+ * amber waiting, violet working, green done, red failed.
+ */
+export const DEFAULT_ACCENT = "#4a86e8";
+
+/** The surfaces of the app itself. One designed set, no longer per theme: a
+ *  theme recolours the terminal and nothing around it. Kept in step with the
+ *  tokens at the top of global.css, which is where everything else reads them. */
+const SHELL_UI: AppTheme["ui"] = {
+  bg: "#0f1011",
+  bgPanel: "#1a1c1e",
+  bgElevated: "#232629",
+  border: "#2d3034",
+  text: "#f4f4f1",
+  textMuted: "#a0a3a7",
+  accent: DEFAULT_ACCENT,
+};
+
 export const themes: AppTheme[] = [
+  {
+    // Neutral black to match the shell's ground, so the terminal reads as part
+    // of the window rather than a navy panel set into a grey one.
+    id: "platform",
+    name: "Platform",
+    ui: SHELL_UI,
+    terminal: {
+      background: "#0f1011",
+      foreground: "#ebebe7",
+      cursor: DEFAULT_ACCENT,
+      selectionBackground: "#2c3a52",
+      black: "#2a2c2f",
+      red: "#ef7b6c",
+      green: "#6cc98d",
+      yellow: "#f2b45a",
+      blue: "#6fa3f0",
+      magenta: "#b7a4f5",
+      cyan: "#8cc6e8",
+      white: "#e6e6e2",
+      brightBlack: "#84888c",
+      brightRed: "#ff9a8c",
+      brightGreen: "#8fdcab",
+      brightYellow: "#ffd08a",
+      brightBlue: "#94bcff",
+      brightMagenta: "#cfc1ff",
+      brightCyan: "#aedcf5",
+      brightWhite: "#ffffff",
+    },
+  },
   {
     id: "midnight",
     name: "Midnight",
@@ -27,7 +76,7 @@ export const themes: AppTheme[] = [
       border: "#232b38",
       text: "#dbe4f0",
       textMuted: "#7d8b9f",
-      accent: "#a78bfa",
+      accent: DEFAULT_ACCENT,
     },
     terminal: {
       background: "#0d1117",
@@ -62,7 +111,7 @@ export const themes: AppTheme[] = [
       border: "#2c2c2c",
       text: "#e6e6e6",
       textMuted: "#8f8f8f",
-      accent: "#a78bfa",
+      accent: DEFAULT_ACCENT,
     },
     terminal: {
       background: "#121212",
@@ -97,7 +146,7 @@ export const themes: AppTheme[] = [
       border: "#3a3d4f",
       text: "#f8f8f2",
       textMuted: "#8b8fa5",
-      accent: "#a78bfa",
+      accent: DEFAULT_ACCENT,
     },
     terminal: {
       background: "#1e1f29",
@@ -324,9 +373,9 @@ export interface UiSettings {
 }
 
 export const defaultUiSettings: UiSettings = {
-  themeId: "midnight",
+  themeId: "platform",
   // No accent override out of the box: every built-in theme already defines
-  // #a78bfa, and a standing override would shadow the accent of any theme the
+  // DEFAULT_ACCENT, and a standing override would shadow the accent of any theme the
   // user later saves or switches to, which reads as "the theme didn't keep it".
   accent: undefined,
   collapsedFolders: [],
@@ -338,14 +387,13 @@ export const defaultUiSettings: UiSettings = {
   pinnedAgents: [],
 };
 
+/**
+ * Only the accent reaches the app's own surfaces now. The rest of a theme's
+ * `ui` block used to repaint the whole window, which meant every theme had to
+ * be a complete, tested UI palette and none of them were; the shell's colours
+ * are fixed in global.css and a theme is a terminal palette. The accent stays
+ * the user's: their override, else the theme's saved one.
+ */
 export function applyUiTheme(theme: AppTheme, ui: UiSettings) {
-  const root = document.documentElement;
-  const c = theme.ui;
-  root.style.setProperty("--bg", c.bg);
-  root.style.setProperty("--bg-panel", c.bgPanel);
-  root.style.setProperty("--bg-elevated", c.bgElevated);
-  root.style.setProperty("--border", c.border);
-  root.style.setProperty("--text", c.text);
-  root.style.setProperty("--text-muted", c.textMuted);
-  root.style.setProperty("--accent", ui.accent || c.accent);
+  document.documentElement.style.setProperty("--accent", ui.accent || theme.ui.accent);
 }

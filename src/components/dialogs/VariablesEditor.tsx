@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FocusEvent } from "react";
 import { ipc } from "../../lib/ipc";
 import type { Variable, VariableScope } from "../../lib/types";
 import { noAutoAssist } from "../../lib/inputProps";
+import { CrossIcon } from "../common/icons";
 
 interface Props {
   scope: VariableScope;
@@ -86,7 +87,9 @@ export function VariablesEditor({ scope, ownerId }: Props) {
             defaultValue={v.value}
             onBlur={(e) => e.target.value !== v.value && update(v, e.target.value)}
           />
-          <button title="Delete" onClick={() => remove(v)}>✕</button>
+          <button title="Delete" aria-label={`Delete ${v.key}`} onClick={() => remove(v)}>
+            <CrossIcon />
+          </button>
         </div>
       ))}
       <div className="kv-row" onBlur={onRowBlur}>

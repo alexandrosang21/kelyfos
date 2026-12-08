@@ -14,7 +14,7 @@ import { startSync } from "./lib/sync";
 import { startFollowingSpaces } from "./lib/followSpaces";
 import { BroadcastBar } from "./components/layout/BroadcastBar";
 import { WorkspaceView } from "./components/layout/WorkspaceView";
-import { SettingsDialog, type SectionId } from "./components/dialogs/SettingsDialog";
+import { SettingsView } from "./components/settings/SettingsView";
 import { QuickSearch, useQuickSearchHotkey } from "./components/common/QuickSearch";
 import { TooltipHost } from "./components/common/Tooltip";
 import { defaultTerminalSettings } from "./lib/themes";
@@ -26,6 +26,7 @@ import { usePresetsStore } from "./stores/presets";
 import { useSnippetsStore } from "./stores/snippets";
 import { useTeamsStore } from "./stores/teams";
 import { useSettingsStore } from "./stores/settings";
+import { useShellStore } from "./stores/shell";
 import { useWorkspacesStore } from "./stores/workspaces";
 
 const MIN_FONT_SIZE = 6;
@@ -113,8 +114,7 @@ function useCloseTerminalHotkey() {
 
 function App() {
   const [ready, setReady] = useState(false);
-  const [settingsOpen, setSettingsOpen] = useState(false);
-  const [settingsSection, setSettingsSection] = useState<SectionId>("terminal");
+  const settingsOpen = useShellStore((s) => s.settings !== null);
   const [quickSearchOpen, setQuickSearchOpen] = useState(false);
 
   const workspaces = useWorkspacesStore((s) => s.workspaces);
@@ -171,10 +171,7 @@ function App() {
       // failed check at boot (offline) stays silent rather than nagging.
       if (useSettingsStore.getState().ui.checkUpdatesOnStartup) {
         const result = await checkForUpdate();
-        if (result.kind === "available") {
-          setSettingsSection("advanced");
-          setSettingsOpen(true);
-        }
+        if (result.kind === "available") useShellStore.getState().openSettings("advanced");
       }
     })();
   }, []);
@@ -185,13 +182,7 @@ function App() {
     <div className="app">
       <TitleBar />
       <div className="app-body">
-        <Sidebar
-          onOpenQuickSearch={() => setQuickSearchOpen(true)}
-          onOpenSettings={(section = "terminal") => {
-            setSettingsSection(section);
-            setSettingsOpen(true);
-          }}
-        />
+        <Sidebar onOpenQuickSearch={() => setQuickSearchOpen(true)} />
         <div className="main">
           <BroadcastBar />
           <div className="workspace-area">
@@ -219,15 +210,12 @@ function App() {
               onClose={() => setUi({ spacePanel: null })}
             />
           )}
+          {/* Over the work area, not instead of it: the open workspaces stay
+              mounted underneath, so their terminals keep running. */}
+          {settingsOpen && <SettingsView />}
         </div>
       </div>
       {quickSearchOpen && <QuickSearch onClose={() => setQuickSearchOpen(false)} />}
-      {settingsOpen && (
-        <SettingsDialog
-          initialSection={settingsSection}
-          onClose={() => setSettingsOpen(false)}
-        />
-      )}
       <ModToasts />
       <TooltipHost />
     </div>

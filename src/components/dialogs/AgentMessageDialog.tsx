@@ -96,7 +96,7 @@ export function AgentMessageDialog({ agents, initial, onClose }: Props) {
         <span className="hint">
           {hooksConnected
             ? "Typed into the agent's prompt when it is idle. One that is working gets it when it finishes; one waiting for you gets it after you answer. Ctrl+Enter sends."
-            : "The Claude hooks are not connected, so Kelyfos cannot tell when an agent is free and types the message at once. Connect them in Settings → Integrations."}
+            : "The Claude hooks are not connected, so Kelyfos cannot tell when an agent is free and types the message at once. Connect them in Settings, on the Agents page."}
         </span>
       </div>
     </Modal>

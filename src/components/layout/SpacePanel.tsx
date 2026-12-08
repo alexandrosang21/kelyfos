@@ -7,6 +7,7 @@ import { useTerminalsStore } from "../../stores/terminals";
 import { useWorkspacesStore } from "../../stores/workspaces";
 import { ContextMenu, type MenuItem } from "../common/ContextMenu";
 import { ScrollArea } from "../common/ScrollArea";
+import { ChevronIcon, RefreshIcon } from "../common/icons";
 
 export type SpacePanelKind = "changes" | "files";
 
@@ -130,7 +131,7 @@ function ChangesView({ space }: { space: Workspace }) {
           {status.changes.length ? `${status.changes.length} changed` : "No changes"}
           {status.truncated ? " (first 1,000)" : ""}
         </span>
-        <button className="space-panel-refresh" title="Read again" onClick={refresh}>↻</button>
+        <button className="space-panel-refresh" title="Read again" onClick={refresh}><RefreshIcon /></button>
       </div>
       <ScrollArea className="space-panel-list">
         {group("Staged", staged, true)}
@@ -247,7 +248,7 @@ function FilesView({ space }: { space: Workspace }) {
               });
             }}
           >
-            <span className="file-caret">{e.isDir ? (isOpen ? "▾" : "▸") : ""}</span>
+            <span className={`file-caret folder-caret${isOpen ? " open" : ""}`}>{e.isDir && <ChevronIcon size={12} />}</span>
             <span className={e.isDir ? "file-dir" : "file-name"}>{e.name}</span>
           </button>
           {e.isDir && isOpen && rows(path, depth + 1)}
@@ -259,7 +260,7 @@ function FilesView({ space }: { space: Workspace }) {
     <div className="space-panel-body">
       <div className="space-panel-head">
         <span className="space-panel-count" title={space.folder}>{space.folder}</span>
-        <button className="space-panel-refresh" title="Read again" onClick={() => { setChildren({}); load(""); expanded.forEach(load); }}>↻</button>
+        <button className="space-panel-refresh" title="Read again" onClick={() => { setChildren({}); load(""); expanded.forEach(load); }}><RefreshIcon /></button>
       </div>
       {error && <div className="space-panel-empty">{error}</div>}
       <ScrollArea className="space-panel-list">{rows("", 0)}</ScrollArea>

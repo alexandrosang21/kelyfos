@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 
-import logoUrl from "../../assets/kelyfos-logo.png";
 import { useSettingsStore } from "../../stores/settings";
 import { useWorkspacesStore } from "../../stores/workspaces";
 
@@ -36,14 +35,26 @@ function PanelButtons() {
   const setUi = useSettingsStore((s) => s.setUi);
   // A host's files are a tab of their own (the host's "Browse files"), not a
   // panel here: a panel beside the terminals outlived the session it showed.
-  if (!space) return null;
+  // While the panel is open its own header switches between the two and
+  // closes it, so the bar steps aside rather than repeat the same switch.
+  if (!space || panel) return null;
   const toggle = (k: "changes" | "files") => setUi({ spacePanel: panel === k ? null : k });
   return (
-    <div className="titlebar-panels">
-      <button className={panel === "changes" ? "active" : ""} onClick={() => toggle("changes")} title="What changed in this space's folder">
+    <div className="titlebar-panels segmented">
+      <button
+        className={panel === "changes" ? "active" : ""}
+        aria-pressed={panel === "changes"}
+        onClick={() => toggle("changes")}
+        title="What changed in this space's folder"
+      >
         Changes
       </button>
-      <button className={panel === "files" ? "active" : ""} onClick={() => toggle("files")} title="This space's files">
+      <button
+        className={panel === "files" ? "active" : ""}
+        aria-pressed={panel === "files"}
+        onClick={() => toggle("files")}
+        title="This space's files"
+      >
         Files
       </button>
     </div>
@@ -56,7 +67,11 @@ export function TitleBar() {
       className={`titlebar${isMac ? " mac" : ""}${isWindows ? " win" : ""}`}
       data-tauri-drag-region
     >
-      <img className="titlebar-logo" src={logoUrl} alt="Kelyfos" data-tauri-drag-region />
+      {/* Set as type, the way the rest of the bar's signage is: the old
+          bitmap carried a lavender tile that belonged to the previous look. */}
+      <span className="titlebar-wordmark" data-tauri-drag-region>
+        Kelyfos
+      </span>
       <PanelButtons />
       {isWindows && <WindowControls />}
     </div>

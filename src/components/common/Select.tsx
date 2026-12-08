@@ -206,6 +206,9 @@ export function Select({
 
   const onKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "Escape") {
+      // Claimed only while open, so the dialog around it closes on the next
+      // Escape and not on this one (see Modal).
+      if (open) e.preventDefault();
       setOpen(false);
       return;
     }
