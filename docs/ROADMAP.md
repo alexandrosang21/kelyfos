@@ -98,7 +98,7 @@ own pull request.
 - **Agents** drawn as one line with a stop per agent; a waiting stop is ringed
   and pulses. Teams show once you have made one.
 
-### Since 0.5.0
+### 0.5.1
 
 - **Hosts like Termius's vault**: every host as a card, by folder, with a
   field that finds one or connects to a typed `user@host`. The host form docks
