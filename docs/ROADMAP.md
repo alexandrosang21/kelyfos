@@ -81,6 +81,23 @@ own pull request.
 - **The project**: its own repository, a landing page, PRIVACY.md and
   SECURITY.md.
 
+### 0.5.0
+
+- **A new look**: the whole app redesigned as transit signage, with black sign
+  bands, platform greys, Archivo headings, and colour only where it states
+  something (working, waiting, done, error). Themes recolour the terminal
+  alone; the accent is still yours to pick.
+- **A rail on the left**, as in Termius: Spaces, Hosts and Snippets one click
+  away, each with its list beside it. Clicking Spaces or Hosts again folds
+  the list away.
+- **Settings is a page**, opened from the rail, with its pages listed down the
+  side and every setting in a named group, instead of a cramped dialog.
+- **A status bar under each terminal**, as in an editor: where it runs, the git
+  branch and the Claude session by default; the rest can be switched on in
+  Settings, under Terminal.
+- **Agents** drawn as one line with a stop per agent; a waiting stop is ringed
+  and pulses. Teams show once you have made one.
+
 ## Next
 
 Sizes are rough: S a day or less, M a few days, L a week or more.
