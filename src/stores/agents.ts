@@ -18,6 +18,14 @@ interface AgentsState {
   finished: FinishedMap;
   /** Whether Claude Code exists on this machine, checked once at boot. */
   installed: boolean;
+  /**
+   * Whether Kelyfos's hooks are in Claude's settings. Without them nothing
+   * reports working or waiting: an open Claude reads the same busy or not,
+   * so the agents list must not call it idle. Kept in step by the Agents
+   * settings page, which is where they are connected.
+   */
+  hooksConnected: boolean;
+  setHooksConnected: (connected: boolean) => void;
   load: () => Promise<void>;
   subscribe: () => Promise<() => void>;
   setTitleHint: (terminalId: string, title: string) => void;
@@ -47,6 +55,8 @@ export const useAgentsStore = create<AgentsState>((set, get) => ({
   since: {},
   finished: {},
   installed: false,
+  hooksConnected: false,
+  setHooksConnected: (hooksConnected) => set({ hooksConnected }),
 
   load: async () => {
     try {
@@ -59,6 +69,7 @@ export const useAgentsStore = create<AgentsState>((set, get) => ({
         // Seen first now: the phase may be older, but there is no telling.
         since: Object.fromEntries(list.map((a) => [a.terminalId, Date.now()])),
         installed: health.installed,
+        hooksConnected: health.connected,
       });
     } catch {
       // No agent state is a perfectly ordinary condition, not an error worth

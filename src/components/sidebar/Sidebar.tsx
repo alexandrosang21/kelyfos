@@ -176,11 +176,16 @@ function GearIcon() {
   );
 }
 
-/** Waiting first: it is the one group that stays stuck until somebody acts. */
-const AGENT_GROUPS: { group: AgentGroup | "pinned"; label: string }[] = [
+/**
+ * Waiting first: it is the one group that stays stuck until somebody acts.
+ * Without Claude's hooks nothing reports working or waiting, so every agent
+ * lands in the last group, and calling it "Idle" told the user a busy Claude
+ * was doing nothing. It is "Open" then: present, state unknown.
+ */
+const agentGroups = (hooks: boolean): { group: AgentGroup | "pinned"; label: string }[] => [
   { group: "waiting", label: "Waiting for you" },
   { group: "working", label: "Working" },
-  { group: "idle", label: "Idle" },
+  { group: "idle", label: hooks ? "Idle" : "Open" },
 ];
 
 /** One shared empty list for the pin selectors; see NO_ENTRIES in TeamPanel. */
@@ -241,6 +246,7 @@ export function Sidebar({ onOpenQuickSearch }: Props) {
     return () => window.clearInterval(timer);
   }, []);
   const claudeInstalled = useAgentsStore((s) => s.installed);
+  const hooksConnected = useAgentsStore((s) => s.hooksConnected);
   const wsSearch = useWorkspacesStore((s) => s.search);
   const setWsSearch = useWorkspacesStore((s) => s.setSearch);
   const openWorkspace = useWorkspacesStore((s) => s.open);
@@ -626,12 +632,21 @@ export function Sidebar({ onOpenQuickSearch }: Props) {
               {agentQuery ? "No matching agents" : "No Claude sessions running"}
             </div>
           )}
+          {/* Said where the missing states would be, once there is an agent
+              to miss them on. Connecting writes to the user's Claude settings,
+              so it is a button to the page that asks, not an action here. */}
+          {!hooksConnected && agentList.length > 0 && (
+            <button className="agent-hooks-hint" onClick={() => openSettings("claude")}>
+              Working and waiting show once Kelyfos is connected to Claude.
+              <span>Connect…</span>
+            </button>
+          )}
           {/* One line through every agent, each one a stop on it, grouped by
               what it needs from you. The line is drawn by .agent-line, so it
               runs unbroken from the first group to the last. */}
           {shownAgents.length > 0 && (
-            <div className="agent-line">
-              {[{ group: "pinned" as const, label: "Pinned" }, ...AGENT_GROUPS].map(({ group, label }) => {
+            <div className={`agent-line${hooksConnected ? "" : " no-hooks"}`}>
+              {[{ group: "pinned" as const, label: "Pinned" }, ...agentGroups(hooksConnected)].map(({ group, label }) => {
                 const agentOrder = pinnedFirst(shownAgents, pinnedAgents, (r) => r.terminalId);
                 const list =
                   group === "pinned"
