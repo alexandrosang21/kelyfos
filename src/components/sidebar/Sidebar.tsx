@@ -2,14 +2,12 @@ import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 
 import { save as saveFileDialog } from "@tauri-apps/plugin-dialog";
 import { writeTextFile } from "@tauri-apps/plugin-fs";
 
-import { CONNECTION_DRAG_TYPE, setDraggedConnection } from "../../lib/dragConnection";
 import { ipc } from "../../lib/ipc";
-import { goToConnection, openConnectionTerminal, openHostFiles } from "../../lib/openConnection";
-import { openPresetTerminal } from "../../lib/openPreset";
-import { forwardLabel, groupByFolder, hostInitial, hostLine } from "../../lib/hosts";
+import { goToConnection } from "../../lib/openConnection";
+import { hostInitial, hostLine } from "../../lib/hosts";
 import { tagColor } from "../../lib/tags";
 import { noAutoAssist } from "../../lib/inputProps";
-import type { Connection, Snippet, Team, Workspace } from "../../lib/types";
+import type { Snippet, Team, Workspace } from "../../lib/types";
 import { hostsLabel, runOnTargets, sendSnippet, targetHosts } from "../../lib/snippets";
 import { aggregateStatus } from "../../lib/agentStatus";
 import { newSpaceHere, pickFolderAsSpace } from "../../lib/newSpace";
@@ -34,7 +32,6 @@ import { TeamPanel } from "../dialogs/TeamPanel";
 import { useTeamsStore } from "../../stores/teams";
 import { useAgentsStore } from "../../stores/agents";
 import { useConnectionsStore } from "../../stores/connections";
-import { usePresetsStore } from "../../stores/presets";
 import { useSettingsStore } from "../../stores/settings";
 import { useTerminalsStore, workspaceStatus } from "../../stores/terminals";
 import { useWorkspacesStore } from "../../stores/workspaces";
@@ -42,15 +39,15 @@ import { ConfirmDialog, type ConfirmRequest } from "../common/ConfirmDialog";
 import { ContextMenu, MenuItem } from "../common/ContextMenu";
 import { QUICK_SEARCH_HINT } from "../common/QuickSearch";
 import { ScrollArea } from "../common/ScrollArea";
-import { ConnectionDialog } from "../dialogs/ConnectionDialog";
-import { PresetsDialog } from "../dialogs/PresetsDialog";
 import { SnippetDialog } from "../dialogs/SnippetDialog";
 import { SshConfigImportDialog } from "../dialogs/SshConfigImportDialog";
-import { KnownHostsDialog } from "../dialogs/KnownHostsDialog";
 import { HostImportDialog } from "../dialogs/HostImportDialog";
 import { WorkspaceDialog } from "../dialogs/WorkspaceDialog";
 import { SettingsNav } from "../settings/SettingsView";
 import { useShellPanel, useShellStore, type ShellPanel } from "../../stores/shell";
+import { useHostMenu, useOpenHosts } from "../hosts/hostMenu";
+import { HostsNav } from "../hosts/HostsNav";
+import { useHostsPageInFront } from "../hosts/useHostsPage";
 
 /** Rail glyphs: 24-unit grid, 2px stroke, drawn at 19px. One family, so the
  *  rail reads as a set and not as three borrowed icons. */
@@ -201,14 +198,6 @@ const NOTICE: string[] = ["ai_waiting", "ai_done", "error"];
 const byName = <T extends { name: string }>(a: T, b: T) =>
   a.name.localeCompare(b.name);
 
-/** How a host's dot reads in its tooltip, by the status it shows. */
-const HOST_STATE: Record<string, string> = {
-  connected: "Connected",
-  connecting: "Connecting",
-  error: "Could not connect, or dropped,",
-  disconnected: "Ended",
-};
-
 interface Menu {
   x: number;
   y: number;
@@ -261,10 +250,6 @@ export function Sidebar({ onOpenQuickSearch }: Props) {
   const duplicateWorkspace = useWorkspacesStore((s) => s.duplicate);
 
   const connections = useConnectionsStore((s) => s.connections);
-  const removeConnection = useConnectionsStore((s) => s.remove);
-  const duplicateConnection = useConnectionsStore((s) => s.duplicate);
-
-  const presets = usePresetsStore((s) => s.presets);
 
   const snippets = useSnippetsStore((s) => s.snippets);
   const removeSnippet = useSnippetsStore((s) => s.remove);
@@ -277,37 +262,21 @@ export function Sidebar({ onOpenQuickSearch }: Props) {
   const finished = useAgentsStore((s) => s.finished);
   const activity = useTerminalsStore((s) => s.activity);
 
-  const collapsedFolders = useSettingsStore((s) => s.ui.collapsedFolders);
   const collapsed = useSettingsStore((s) => s.ui.sidebarCollapsed ?? false);
   const setUi = useSettingsStore((s) => s.setUi);
   const tagColors = useSettingsStore((s) => s.tagColors);
 
-  // The element handed to setDragImage() has to stay in the document while the
-  // drag runs (the browser rasterizes it on the next frame), so it is parked
-  // off-screen and torn down on dragend.
-  const dragImageRef = useRef<HTMLDivElement | null>(null);
-
-  const makeDragImage = (name: string) => {
-    dragImageRef.current?.remove();
-    const el = document.createElement("div");
-    el.className = "connection-drag-image";
-    const dot = document.createElement("span");
-    dot.className = "dot";
-    el.append(dot, document.createTextNode(name));
-    document.body.appendChild(el);
-    dragImageRef.current = el;
-    return el;
-  };
-
   const [menu, setMenu] = useState<Menu | null>(null);
   const [confirming, setConfirming] = useState<ConfirmRequest | null>(null);
   const [editWorkspace, setEditWorkspace] = useState<Workspace | null>(null);
-  const [editConnection, setEditConnection] = useState<Connection | null>(null);
-  const [creatingConnection, setCreatingConnection] = useState(false);
+  const editHost = useShellStore((s) => s.editHost);
+  const hostMenu = useHostMenu();
   const [importingConfig, setImportingConfig] = useState(false);
   const [importing, setImporting] = useState<"putty" | "csv" | null>(null);
-  const [knownHosts, setKnownHosts] = useState<{ host: string; port: number } | null | undefined>(undefined);
-  const [managingPresets, setManagingPresets] = useState(false);
+  // Hosts mode's panel lists its pages, and shows only while one is in
+  // front: a session gets the whole width, as in Termius.
+  const hostsInFront = useHostsPageInFront();
+  const showHostsPage = useShellStore((s) => s.showHostsPage);
   const [editSnippet, setEditSnippet] = useState<Snippet | null>(null);
   // Recipients ticked when the message dialog opens; null when it is closed.
   const [messaging, setMessaging] = useState<string[] | null>(null);
@@ -370,24 +339,7 @@ export function Sidebar({ onOpenQuickSearch }: Props) {
   // connection's: connected, still connecting, or ended (an ssh failure is
   // "error"). One working tab is what matters, so a live one outranks a
   // failed one, and a failed one outranks a clean end.
-  const openHosts = useMemo(() => {
-    const rank: Record<string, number> = { connected: 4, busy: 4, connecting: 3, error: 2 };
-    const hosts: Record<string, { count: number; status: string }> = {};
-    for (const id of openIds) {
-      for (const t of byWorkspace[id] ?? []) {
-        if (!t.connectionId) continue;
-        const raw = statuses[t.id]?.status ?? "connecting";
-        const status = raw === "busy" ? "connected" : raw;
-        const prev = hosts[t.connectionId];
-        hosts[t.connectionId] = {
-          count: (prev?.count ?? 0) + 1,
-          status:
-            prev && (rank[prev.status] ?? 1) >= (rank[status] ?? 1) ? prev.status : status,
-        };
-      }
-    }
-    return hosts;
-  }, [openIds, byWorkspace, statuses]);
+  const openHosts = useOpenHosts();
 
   const filteredSnippets = useMemo(() => {
     const q = wsSearch.toLowerCase();
@@ -405,22 +357,6 @@ export function Sidebar({ onOpenQuickSearch }: Props) {
     window.clearTimeout(noticeTimer.current);
     noticeTimer.current = window.setTimeout(() => setSnippetNotice(""), 3500);
   };
-
-  const connectionFolders = useMemo(
-    () => groupByFolder(filteredConnections),
-    [filteredConnections]
-  );
-
-  // While searching, every folder opens: a hidden match reads as "no results".
-  const isCollapsed = (folder: string) =>
-    !wsSearch && collapsedFolders.includes(folder);
-
-  const toggleFolder = (folder: string) =>
-    setUi({
-      collapsedFolders: collapsedFolders.includes(folder)
-        ? collapsedFolders.filter((f) => f !== folder)
-        : [...collapsedFolders, folder],
-    });
 
   const exportWorkspace = async (w: Workspace) => {
     const json = await ipc.workspaceExport(w.id);
@@ -458,56 +394,6 @@ export function Sidebar({ onOpenQuickSearch }: Props) {
                 : "Its variables are deleted too.",
               onConfirm: () => removeWorkspace(w.id),
             }),
-        },
-      ],
-    });
-  };
-
-  const connectionMenu = (e: React.MouseEvent, c: Connection) => {
-    e.preventDefault();
-    setMenu({
-      x: e.clientX,
-      y: e.clientY,
-      items: [
-        { label: "Connect", onClick: () => goToConnection(c) },
-        { label: "Open new session", onClick: () => openConnectionTerminal(c) },
-        { label: "Browse files (SFTP)", onClick: () => openHostFiles(c) },
-        // This host's presets, by name: what the Presets list was mostly for.
-        ...presets
-          .filter((p) => p.connectionId === c.id)
-          .sort((a, b) => a.name.localeCompare(b.name))
-          .map((p) => ({ label: `Open “${p.name}”`, onClick: () => openPresetTerminal(p) })),
-        { label: "Host key…", onClick: () => setKnownHosts({ host: c.host, port: c.port }) },
-        { label: "Edit…", onClick: () => setEditConnection(c) },
-        { label: "Duplicate", onClick: () => duplicateConnection(c.id) },
-        { separator: true, label: "" },
-        {
-          label: "Delete",
-          danger: true,
-          onClick: () => {
-            const affected = presets.filter((p) => p.connectionId === c.id);
-            // The database clears their reference (ON DELETE SET NULL); said
-            // here so the change in how they connect is not a surprise later.
-            const through = connections.filter((x) => x.jumpHostId === c.id);
-            const details = [
-              affected.length
-                ? `${affected.length} preset(s) built on it are deleted too: ${affected
-                    .map((p) => p.name)
-                    .join(", ")}.`
-                : "",
-              through.length
-                ? `${through.map((x) => x.name).join(", ")} ${
-                    through.length === 1 ? "connects" : "connect"
-                  } through it, and will connect directly instead.`
-                : "",
-            ].filter(Boolean);
-            setConfirming({
-              title: "Delete host",
-              message: `Delete host "${c.name}"?`,
-              detail: details.length ? details.join(" ") : undefined,
-              onConfirm: () => removeConnection(c.id),
-            });
-          },
         },
       ],
     });
@@ -593,10 +479,6 @@ export function Sidebar({ onOpenQuickSearch }: Props) {
   const spaceOrder = pinnedFirst(filteredWorkspaces, pinnedSpaces, (w) => w.id);
   const orderedSpaces = [...spaceOrder.pinned, ...spaceOrder.rest];
 
-  const allFolders = groupByFolder(connections)
-    .map(([folder]) => folder)
-    .filter(Boolean);
-
   const hostsMenu = (e: React.MouseEvent) => {
     const r = e.currentTarget.getBoundingClientRect();
     setMenu({
@@ -608,15 +490,7 @@ export function Sidebar({ onOpenQuickSearch }: Props) {
           ? [{ label: "Import from PuTTY…", onClick: () => setImporting("putty") }]
           : []),
         { label: "Import from a CSV file (Termius…)…", onClick: () => setImporting("csv") },
-        { label: "Known hosts…", onClick: () => setKnownHosts(null) },
-        ...(allFolders.length
-          ? [
-              { label: "Collapse all folders", onClick: () => setUi({ collapsedFolders: allFolders }) },
-              { label: "Expand all folders", onClick: () => setUi({ collapsedFolders: [] }) },
-            ]
-          : []),
         { separator: true, label: "" },
-        { label: "Presets…", onClick: () => setManagingPresets(true) },
         { label: "Default SSH key and shell…", onClick: () => openSettings("terminal") },
         { label: "Backup and restore…", onClick: () => openSettings("advanced") },
       ],
@@ -849,116 +723,6 @@ export function Sidebar({ onOpenQuickSearch }: Props) {
     </>
   );
 
-  // Hosts mode: the ssh side. Snippets have their own place on the rail now,
-  // so this list is the hosts and nothing else.
-  const hostsContent = (
-    <>
-      {connectionFolders.map(([folder, list]) => (
-        <div key={folder || "_root"}>
-          {folder && (
-            <div
-              className="sidebar-folder"
-              onClick={() => toggleFolder(folder)}
-              title={isCollapsed(folder) ? "Expand" : "Collapse"}
-            >
-              <span className={`folder-caret${isCollapsed(folder) ? "" : " open"}`} aria-hidden>
-                <svg viewBox="0 0 10 10" width="10" height="10">
-                  <path d="M3.5 2 6.5 5l-3 3" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-              </span>
-              {folder}
-              <span className="folder-count">{list.length}</span>
-            </div>
-          )}
-          {!isCollapsed(folder) && list.map((c) => {
-            const open = openHosts[c.id];
-            return (
-              <div
-                key={c.id}
-                className="sidebar-item host-item"
-                draggable
-                onDragStart={(e) => {
-                  setDraggedConnection(c);
-                  // "move" (not "copy") so no platform + badge rides along;
-                  // it also matches the dropEffect FlexLayout sets on hover.
-                  e.dataTransfer.effectAllowed = "move";
-                  e.dataTransfer.setData(CONNECTION_DRAG_TYPE, c.id);
-                  e.dataTransfer.setData("text/plain", c.name);
-                  e.dataTransfer.setDragImage(makeDragImage(c.name), 16, 18);
-                }}
-                onDragEnd={() => {
-                  setDraggedConnection(null);
-                  dragImageRef.current?.remove();
-                  dragImageRef.current = null;
-                }}
-                // One click connects. The second click of a double-click is
-                // dropped: opening used to take a double-click, and the first
-                // click's terminal is not saved yet when the second lands, so
-                // the habit would otherwise open the host twice.
-                onClick={(e) => {
-                  if (e.detail <= 1) goToConnection(c);
-                }}
-                onContextMenu={(e) => connectionMenu(e, c)}
-                title={[
-                  c.name,
-                  hostLine(c, connections),
-                  c.forwards.length ? `Forwards: ${c.forwards.map(forwardLabel).join(", ")}` : "",
-                  c.tags.length ? c.tags.join(", ") : "",
-                  open
-                    ? `${HOST_STATE[open.status] ?? "Open"} in ${open.count} tab${open.count > 1 ? "s" : ""}`
-                    : "",
-                ]
-                  .filter(Boolean)
-                  .join("\n")}
-              >
-                {/* Tags no longer get a line of chips here: the first one
-                    colours the bullet, all of them are in the tooltip and the
-                    search, and the row stays one host tall. */}
-                <span
-                  className={`host-avatar bullet${c.tags.length ? "" : " untagged"}`}
-                  style={
-                    c.tags.length
-                      ? ({ "--host-color": tagColor(c.tags[0], tagColors) } as React.CSSProperties)
-                      : undefined
-                  }
-                >
-                  {hostInitial(c.name)}
-                </span>
-                <span className="host-text">
-                  <span className="item-name">{c.name}</span>
-                  <span className="host-address">{hostLine(c, connections)}</span>
-                </span>
-                {open && <span className={`status-dot ${open.status}`} />}
-                {/* The other way into a host, beside the click that opens
-                    its terminal: its files, in a tab of their own. */}
-                <button
-                  className="host-files-btn"
-                  title="Browse files (SFTP)"
-                  draggable={false}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    openHostFiles(c);
-                  }}
-                >
-                  <FolderIcon />
-                </button>
-              </div>
-            );
-          })}
-        </div>
-      ))}
-      {filteredConnections.length === 0 &&
-        (wsSearch ? (
-          <div className="sidebar-item sidebar-empty">No matching hosts</div>
-        ) : (
-          <button className="sidebar-cta" onClick={() => setCreatingConnection(true)}>
-            <PlusIcon />
-            Add your first host
-          </button>
-        ))}
-    </>
-  );
-
   const snippetsContent = (
     <>
       {filteredSnippets.map((s) => (
@@ -1025,18 +789,7 @@ export function Sidebar({ onOpenQuickSearch }: Props) {
       )}
       {importingConfig && <SshConfigImportDialog onClose={() => setImportingConfig(false)} />}
       {importing && <HostImportDialog source={importing} onClose={() => setImporting(null)} />}
-      {knownHosts !== undefined && (
-        <KnownHostsDialog focus={knownHosts ?? undefined} onClose={() => setKnownHosts(undefined)} />
-      )}
-      {(creatingConnection || editConnection) && (
-        <ConnectionDialog
-          connection={editConnection}
-          onClose={() => {
-            setCreatingConnection(false);
-            setEditConnection(null);
-          }}
-        />
-      )}
+      {hostMenu.overlays}
       {(creatingTeam || editTeam) && (
         <TeamDialog
           team={editTeam}
@@ -1072,7 +825,6 @@ export function Sidebar({ onOpenQuickSearch }: Props) {
           }}
         />
       )}
-      {managingPresets && <PresetsDialog onClose={() => setManagingPresets(false)} />}
     </>
   );
 
@@ -1081,11 +833,21 @@ export function Sidebar({ onOpenQuickSearch }: Props) {
   // Snippets and Settings have no collapsed form (a command or a settings page
   // cannot be told apart by an initial), so asking for either shows the panel
   // without changing the remembered choice to keep it folded.
-  const panelShown = !collapsed || panel === "snippets" || panel === "settings";
+  // Hosts mode's pages list shows only while a page is in front.
+  const panelShown =
+    panel === "hosts"
+      ? !collapsed && hostsInFront !== null
+      : !collapsed || panel === "snippets" || panel === "settings";
 
   const pick = (target: ShellPanel) => {
     // The item already in front folds and unfolds the list, the way an
     // activity bar does: one target for "less of this".
+    // In hosts mode with a session in front, it brings the pages back first,
+    // as the "Hosts" item at the head of the tab strip does.
+    if (target === "hosts" && panel === "hosts" && !hostsInFront) {
+      showHostsPage(useShellStore.getState().lastHostsPage);
+      return;
+    }
     if (target === panel && (target === "spaces" || target === "hosts")) {
       toggleCollapsed();
       return;
@@ -1176,7 +938,7 @@ export function Sidebar({ onOpenQuickSearch }: Props) {
                     className="rail-bullet"
                     title={`${c.name}\n${hostLine(c, connections)}`}
                     onClick={() => goToConnection(c)}
-                    onContextMenu={(e) => connectionMenu(e, c)}
+                    onContextMenu={(e) => hostMenu.open(e, c)}
                   >
                     <span
                       className={`host-avatar bullet${c.tags.length ? "" : " untagged"}`}
@@ -1269,7 +1031,7 @@ export function Sidebar({ onOpenQuickSearch }: Props) {
         <button className="icon-btn" title="More for hosts" onClick={hostsMenu}>
           <MoreIcon />
         </button>
-        <button className="icon-btn" title="New host" onClick={() => setCreatingConnection(true)}>
+        <button className="icon-btn" title="New host" onClick={() => editHost("")}>
           <PlusIcon />
         </button>
       </>
@@ -1291,6 +1053,8 @@ export function Sidebar({ onOpenQuickSearch }: Props) {
 
           {panel === "settings" ? (
             <SettingsNav />
+          ) : panel === "hosts" ? (
+            <HostsNav />
           ) : (
             <>
               <div className="sidebar-search">
@@ -1310,7 +1074,7 @@ export function Sidebar({ onOpenQuickSearch }: Props) {
               {/* Keyed by the list, so changing it replays the entrance. */}
               <ScrollArea className="sidebar-content" key={panel}>
                 <div className="panel-view">
-                  {panel === "spaces" ? spacesContent : panel === "hosts" ? hostsContent : snippetsContent}
+                  {panel === "spaces" ? spacesContent : snippetsContent}
                 </div>
               </ScrollArea>
             </>

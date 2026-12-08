@@ -15,13 +15,14 @@ interface Props {
 }
 
 /**
- * Open modals, oldest first. Escape closes only the newest: a confirm opened
- * from a dialog is dismissed on its own, and the dialog under it stays.
+ * Open modals and docked panels, oldest first. Escape closes only the newest:
+ * a confirm opened from a dialog is dismissed on its own, and the dialog under
+ * it stays.
  */
 const stack: symbol[] = [];
 
-export function Modal({ title, onClose, children, footer, width, side }: Props) {
-  const sizing = width ? (side ? { width } : { minWidth: width }) : undefined;
+/** Close on Escape, but only while this is the newest layer open. */
+export function useEscapeLayer(title: string, onClose: () => void) {
   // The latest onClose, without re-registering the key handler on each render.
   const close = useRef(onClose);
   close.current = onClose;
@@ -42,6 +43,11 @@ export function Modal({ title, onClose, children, footer, width, side }: Props) 
       stack.splice(stack.indexOf(id), 1);
     };
   }, [title]);
+}
+
+export function Modal({ title, onClose, children, footer, width, side }: Props) {
+  const sizing = width ? (side ? { width } : { minWidth: width }) : undefined;
+  useEscapeLayer(title, onClose);
 
   return (
     <div
@@ -57,17 +63,40 @@ export function Modal({ title, onClose, children, footer, width, side }: Props) 
         aria-modal="true"
         aria-label={title}
       >
-        <div className="modal-header">
-          <span>{title}</span>
-          <button className="icon-btn" onClick={onClose} aria-label="Close">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
-              <path d="M6 6l12 12M18 6 6 18" />
-            </svg>
-          </button>
-        </div>
+        <ModalHeader title={title} onClose={onClose} />
         <div className="modal-body">{children}</div>
         {footer && <div className="modal-footer">{footer}</div>}
       </div>
     </div>
+  );
+}
+
+function ModalHeader({ title, onClose }: { title: string; onClose: () => void }) {
+  return (
+    <div className="modal-header">
+      <span>{title}</span>
+      <button className="icon-btn" onClick={onClose} aria-label="Close">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
+          <path d="M6 6l12 12M18 6 6 18" />
+        </svg>
+      </button>
+    </div>
+  );
+}
+
+/**
+ * A form docked beside the page it edits, as a column of that page rather
+ * than a layer over it: no scrim, and the page stays usable, so the list being
+ * edited can be read and clicked while the form is open. Same header, body and
+ * footer as a modal, and the same Escape.
+ */
+export function DockPanel({ title, onClose, children, footer, width = 420 }: Props) {
+  useEscapeLayer(title, onClose);
+  return (
+    <aside className="dock-panel" style={{ width }} aria-label={title}>
+      <ModalHeader title={title} onClose={onClose} />
+      <div className="modal-body">{children}</div>
+      {footer && <div className="modal-footer">{footer}</div>}
+    </aside>
   );
 }

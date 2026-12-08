@@ -80,6 +80,8 @@
   --radius-lg: 10px;
   /* Every field, select and button in a row lines up at this height. */
   --control-h: 34px;
+  /* A tab strip, measured: FlexLayout's 42px header and the rule under it. */
+  --tabstrip-h: 43px;
 
   /* State changes only, and short: people work in this all day. */
   --ease: cubic-bezier(0.2, 0, 0, 1);
@@ -1148,6 +1150,7 @@ textarea.snippet-command {
   .status-dot,
   .flexlayout__tab_button_leading .status-dot,
   .sidebar-item .status-dot,
+  .host-card .status-dot,
   .quick-search-item .status-dot {
     animation: none !important;
   }
@@ -1208,62 +1211,9 @@ textarea.snippet-command {
   color: var(--white);
 }
 
-/* Looks like a field, opens the palette. */
-.home-search {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  height: 42px;
-  padding: 0 14px;
-  background: var(--plat);
-  border: 1px solid var(--rule);
-  border-radius: var(--radius-lg);
-  color: var(--grey);
-  font: inherit;
-  font-size: 13.5px;
-  text-align: left;
-  cursor: text;
-  transition: border-color var(--dur-1) var(--ease), background var(--dur-1) var(--ease);
-}
-
-.home-search:hover {
-  border-color: var(--rule-2);
-  background: var(--plat-2);
-}
-
-.home-kbd {
-  margin-left: auto;
-  padding: 1px 6px;
-  border: 1px solid var(--rule-2);
-  border-radius: 4px;
-  font-size: 11px;
-  font-weight: 600;
-}
-
 .home-actions {
   display: flex;
   gap: 8px;
-}
-
-.home-group {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.home-group-title {
-  display: flex;
-  gap: 8px;
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--white);
-}
-
-.home-group-title span {
-  font-weight: 600;
-  color: var(--grey-2);
-  font-variant-numeric: tabular-nums;
 }
 
 .home-grid {
@@ -1305,6 +1255,410 @@ textarea.snippet-command {
 
 .home-host .item-name {
   font-weight: 600;
+}
+
+/* ---------- Hosts page ---------- */
+
+/* Every host as a card, by folder, with the host form docked on the right as
+   a column of the page rather than a layer over it (HostsHome). Over open
+   sessions it starts below their tab strip, so a tab stays one click away. */
+.hosts-home {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  background: var(--ground);
+}
+
+.hosts-home.over-tabs {
+  top: var(--tabstrip-h);
+}
+
+.hosts-home-main {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+}
+
+.hosts-home-inner {
+  max-width: 1180px;
+  padding: 32px 36px 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  animation: view-in var(--dur-3) var(--ease-out);
+}
+
+.hosts-home h2 {
+  margin: 0;
+  font: 700 26px/1.15 var(--font-head);
+  letter-spacing: -0.025em;
+  color: var(--white);
+}
+
+.hosts-home-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* A real field: it filters the cards as it is typed, and an address in it
+   gets a Connect button. */
+.hosts-search {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: var(--control-h);
+  padding: 0 4px 0 12px;
+  background: var(--plat);
+  border: 1px solid var(--rule-2);
+  border-radius: var(--radius);
+  color: var(--grey);
+  transition: border-color var(--dur-1) var(--ease);
+}
+
+.hosts-search:focus-within {
+  border-color: var(--accent);
+}
+
+.hosts-search input:where(:not([type="checkbox"]):not([type="radio"])) {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  outline: none;
+  box-shadow: none;
+  color: var(--white);
+  font-size: 13.5px;
+}
+
+.hosts-home-error {
+  margin-top: -12px;
+  color: var(--error-text);
+  font-size: 12.5px;
+}
+
+.hosts-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.hosts-group > h3 {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0;
+  font: 700 14px var(--font-head);
+  color: var(--white);
+}
+
+.hosts-group > h3 span {
+  font: 600 12px var(--font-ui);
+  color: var(--grey-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.hosts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 8px;
+}
+
+/* The card is a connect button with the host's other actions (files, edit)
+   laid over its right end, since a button cannot hold another. They show on
+   hover and focus, and stay while that host is the one in the form. */
+.host-card {
+  position: relative;
+  min-width: 0;
+}
+
+.host-card-main {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+  height: 62px;
+  padding: 0 14px 0 12px;
+  background: var(--plat);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-lg);
+  color: var(--white);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--dur-1) var(--ease), border-color var(--dur-1) var(--ease);
+}
+
+.host-card-main:hover {
+  background: var(--plat-2);
+  border-color: var(--rule-2);
+}
+
+.host-card-main .host-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius);
+  font-size: 14px;
+}
+
+.host-card-main .host-text {
+  flex: 1;
+}
+
+.host-card-main .item-name,
+.host-card-main .host-address {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.host-card-main .item-name {
+  font-weight: 600;
+}
+
+.host-card-actions {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  bottom: 1px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 7px 0 22px;
+  border-radius: 0 var(--radius-lg) var(--radius-lg) 0;
+  /* Fades in over the end of the address rather than squeezing it. */
+  background: linear-gradient(90deg, transparent, var(--plat-2) 18px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-1) var(--ease);
+}
+
+.host-card:hover .host-card-actions,
+.host-card:focus-within .host-card-actions,
+.host-card.editing .host-card-actions {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Not hovered, the host in the form keeps its plate's own ground. */
+.host-card.editing:not(:hover) .host-card-actions {
+  background: linear-gradient(90deg, transparent, var(--plat) 18px);
+}
+
+.host-card-actions .icon-btn:hover {
+  background: var(--plat-3);
+}
+
+/* The host in the form: selected, so the accent. */
+.host-card.editing .host-card-main {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+/* The new host as typed, before it is saved: not a button yet. */
+.host-card.draft .host-card-main {
+  cursor: default;
+  animation: pop-in var(--dur-2) var(--ease-out);
+}
+
+.host-card.draft .host-avatar svg {
+  width: 16px;
+  height: 16px;
+}
+
+.hosts-home-none {
+  margin: 0;
+  color: var(--grey);
+  font-size: 13.5px;
+}
+
+/* What a page is for, under its title: one paragraph at reading width. */
+.hosts-page-lede {
+  max-width: 68ch;
+  margin: -10px 0 0;
+  color: var(--grey);
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+
+/* On a page the lists run as long as they are; in a dialog they scrolled. */
+.hosts-home .import-list {
+  max-height: none;
+  background: var(--plat);
+  border-color: var(--rule);
+  border-radius: var(--radius-lg);
+}
+
+.hosts-home .import-row {
+  border-color: var(--rule);
+}
+
+.hosts-home .preset-list {
+  margin-top: 0;
+}
+
+.hosts-home .preset-row {
+  min-height: 56px;
+  padding: 8px 10px 8px 16px;
+  background: var(--plat);
+  border-color: var(--rule);
+  border-radius: var(--radius-lg);
+}
+
+.hosts-home .known-hosts-warning {
+  margin-top: -10px;
+}
+
+/* Port forwarding: a host's rules in one box, the actions at its foot. */
+.fwd-list {
+  display: flex;
+  flex-direction: column;
+  background: var(--plat);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.fwd-list.editing {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.fwd-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--rule);
+  font-size: 13px;
+}
+
+/* The kind as a sign plate: fixed width, so the routes line up. */
+.fwd-kind {
+  flex: none;
+  width: 64px;
+  padding: 2px 0;
+  border: 1px solid var(--rule-2);
+  border-radius: var(--radius-sm);
+  color: var(--white);
+  font: 700 11px var(--font-ui);
+  letter-spacing: 0.04em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.fwd-route {
+  flex: 1;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+  color: var(--grey);
+}
+
+.fwd-route > * {
+  flex: none;
+}
+
+.fwd-route code {
+  color: var(--white);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+}
+
+.fwd-route > .fwd-to {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--white);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+}
+
+/* A SOCKS rule has no single target to print, so it is said in words. */
+.fwd-to.words {
+  color: var(--grey);
+  font-family: inherit;
+  font-size: 13px;
+}
+
+.fwd-actions {
+  display: flex;
+  gap: 6px;
+  padding: 8px 10px;
+  background: var(--band);
+}
+
+/* Hosts mode's pages list: Settings' nav, with a count where there is one. */
+.hosts-nav-count {
+  margin-left: auto;
+  padding-right: 4px;
+  color: var(--grey-2);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* A docked form (DockPanel): the side panel's look, as a column beside the
+   page it edits instead of a layer over the app. */
+.dock-panel {
+  flex: none;
+  max-width: 46%;
+  display: flex;
+  flex-direction: column;
+  background: var(--plat);
+  border-left: 1px solid var(--rule-2);
+  animation: side-panel-in var(--dur-3) var(--ease-out);
+}
+
+.dock-panel .modal-body {
+  flex: 1;
+  min-height: 0;
+}
+
+/* Heads the hosts area's first tab strip: the way to the hosts page while
+   sessions are open. Drawn as a tab, but it is not one of the layout's. */
+.hosts-home-tab {
+  display: inline-flex;
+  align-items: center;
+  align-self: stretch;
+  gap: 8px;
+  height: 40px;
+  padding: 0 14px;
+  background: transparent;
+  border: 0;
+  border-right: 1px solid var(--rule);
+  color: var(--grey);
+  font: 600 13px var(--font-ui);
+  cursor: pointer;
+  transition: background var(--dur-1) var(--ease), color var(--dur-1) var(--ease);
+}
+
+.hosts-home-tab:hover {
+  background: rgba(244, 244, 241, 0.03);
+  color: var(--white);
+}
+
+.hosts-home-tab.on {
+  background: var(--ground);
+  color: var(--white);
+}
+
+/* With the hosts page in front, no session tab is the one being looked at. */
+.hosts-home-open .flexlayout__tab_button--selected,
+.hosts-home-open .flexlayout__tabset-selected .flexlayout__tab_button--selected {
+  background: transparent;
+  color: var(--grey);
 }
 
 /* ---------- ssh config import ---------- */
@@ -1510,6 +1864,173 @@ textarea.snippet-command {
   align-items: center;
   gap: 8px;
   white-space: nowrap;
+}
+
+/* While ssh reaches a server (ConnectingCard): the route as a transit line,
+   this computer to the server through any jump hosts, with a light running
+   along it. It covers the terminal only until ssh prints something. */
+.ssh-connecting {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  background: var(--ground);
+  animation: view-in var(--dur-3) var(--ease-out);
+}
+
+.connecting-card {
+  width: min(460px, calc(100% - 48px));
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+}
+
+.connecting-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.connecting-head .host-avatar {
+  width: 42px;
+  height: 42px;
+  min-width: 42px;
+  border-radius: var(--radius);
+  font-size: 17px;
+}
+
+.connecting-head .item-name {
+  font: 700 16px/1.2 var(--font-head);
+  color: var(--white);
+}
+
+.connecting-head .host-address {
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.connecting-line {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The track, from the first stop's centre to the last's. */
+.connecting-line::before {
+  content: "";
+  position: absolute;
+  top: 6px;
+  left: 7px;
+  right: 7px;
+  height: 2px;
+  background: var(--plat-4);
+}
+
+/* The light running along it, left to right. */
+.connecting-line::after {
+  content: "";
+  position: absolute;
+  top: 6px;
+  left: 7px;
+  width: 22%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--status-live));
+  animation: connecting-run 1.4s var(--ease) infinite;
+}
+
+@keyframes connecting-run {
+  from {
+    transform: translateX(0);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  to {
+    transform: translateX(calc((100% / 22 * 100) - 100% - 14px));
+    opacity: 0.2;
+  }
+}
+
+.connecting-line li {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  max-width: 40%;
+}
+
+.connecting-line li.from {
+  align-items: flex-start;
+}
+
+.connecting-line li.to {
+  align-items: flex-end;
+}
+
+.connecting-stop {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--ground);
+  border: 2px solid var(--plat-4);
+}
+
+.connecting-line .from .connecting-stop {
+  background: var(--status-live);
+  border-color: var(--status-live);
+}
+
+/* The server: the stop being reached, the lamp blinking as a tab's does. */
+.connecting-line .to .connecting-stop {
+  border-color: var(--status-live);
+  animation: dot-blink 1.1s ease-in-out infinite;
+}
+
+.connecting-name {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--grey);
+  font-size: 12px;
+}
+
+.connecting-line .to .connecting-name {
+  color: var(--white);
+  font-weight: 600;
+}
+
+.connecting-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--grey);
+  font-size: 13px;
+}
+
+.connecting-actions {
+  display: flex;
+  gap: 6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .connecting-line::after {
+    display: none;
+  }
+  .connecting-line .to .connecting-stop {
+    animation: none;
+  }
 }
 
 /* The key that does the same, in the button rather than in a sentence. */
@@ -2854,6 +3375,7 @@ code.nowrap {
 .flexlayout__tab_button_leading .status-dot.connected,
 .sidebar-item .status-dot.connected,
 .rail-bullet .status-dot.connected,
+.host-card .status-dot.connected,
 .quick-search-item .status-dot.connected {
   background: var(--status-live);
 }
@@ -2862,6 +3384,7 @@ code.nowrap {
 .flexlayout__tab_button_leading .status-dot.connecting,
 .sidebar-item .status-dot.connecting,
 .rail-bullet .status-dot.connecting,
+.host-card .status-dot.connecting,
 .quick-search-item .status-dot.connecting {
   background: var(--status-live);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--status-live) 18%, transparent);
@@ -2874,6 +3397,7 @@ code.nowrap {
 .flexlayout__tab_button_leading .status-dot.busy,
 .sidebar-item .status-dot.busy,
 .rail-bullet .status-dot.busy,
+.host-card .status-dot.busy,
 .quick-search-item .status-dot.busy {
   background: var(--status-working);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--status-working) 24%, transparent);

@@ -36,6 +36,8 @@ import { useBroadcastStore } from "../../stores/broadcast";
 import { ClaudeMark } from "../common/ClaudeMark";
 import { ClaudeSessionsDialog } from "../dialogs/ClaudeSessionsDialog";
 import { useWorkspacesStore } from "../../stores/workspaces";
+import { useShellStore } from "../../stores/shell";
+import { GridIcon } from "../common/icons";
 import { TerminalPane } from "./TerminalPane";
 import { TabTitle } from "./TabTitle";
 import { TerminalCountIcon } from "./TerminalCountIcon";
@@ -275,6 +277,9 @@ export function WorkspaceView({ workspace, visible }: Props) {
    * the two were split) keeps working; nothing here adds another.
    */
   const isHostsArea = workspace.kind === "hosts";
+  // The hosts page, laid over these sessions below their tab strip.
+  const hostsHomeOpen = useShellStore((s) => isHostsArea && s.hostsPage !== null);
+  const showHostsPage = useShellStore((s) => s.showHostsPage);
 
   /**
    * What the hosts area's ＋ offers: the hosts, so a new session on a server
@@ -545,6 +550,9 @@ export function WorkspaceView({ workspace, visible }: Props) {
     // the whole point — and it keeps a chatty non-zero exit (a fruitless grep,
     // a failing test loop) from souring the indicator permanently.
     if (action.type === Actions.SELECT_TAB) {
+      // Any tab chosen, the one already selected included, is the way back
+      // from the hosts page to the sessions.
+      if (isHostsArea) showHostsPage(null);
       clearError(action.data.tabNode);
       clearAttention(action.data.tabNode);
       // Bringing the tab forward is the user looking at the result, whether or
@@ -562,6 +570,7 @@ export function WorkspaceView({ workspace, visible }: Props) {
         inset: 0,
         display: visible ? "block" : "none",
       }}
+      className={hostsHomeOpen ? "hosts-home-open" : undefined}
     >
       {(!terminals || terminals.length + fileTabs.length === 0) && (
         <div
@@ -683,6 +692,22 @@ export function WorkspaceView({ workspace, visible }: Props) {
             }
           }}
           onRenderTabSet={(node, renderValues) => {
+            // The hosts page heads the hosts area's first strip, as Termius's
+            // Vaults tab heads its sessions. Not a tab of the layout, so it
+            // cannot be closed, split off or saved; see HostsHome.
+            if (isHostsArea && node.getType() === "tabset" && node === model.getFirstTabSet()) {
+              renderValues.leading = (
+                <button
+                  className={`hosts-home-tab${hostsHomeOpen ? " on" : ""}`}
+                  aria-pressed={hostsHomeOpen}
+                  title="Every host"
+                  onClick={() => showHostsPage(useShellStore.getState().lastHostsPage)}
+                >
+                  <GridIcon size={14} />
+                  Hosts
+                </button>
+              );
+            }
             // Reconnect and settings live in the tab's context menu; the
             // tabstrip only keeps the sticky + button.
             const selected =

@@ -13,6 +13,12 @@ export type SettingsSection =
   | "advanced";
 
 /**
+ * The pages of hosts mode, listed in its panel the way Termius lists its
+ * vault: the hosts themselves, then what belongs to all of them.
+ */
+export type HostsPage = "hosts" | "forwarding" | "known" | "presets";
+
+/**
  * What the rail has in front, beyond the mode the workspaces store owns.
  *
  * Spaces and Hosts are modes: they decide which workspace is on screen, and
@@ -26,17 +32,73 @@ interface ShellState {
   settings: SettingsSection | null;
   /** The panel shows snippets instead of the mode's own list. */
   snippets: boolean;
+  /**
+   * The hosts page in front of the sessions, or null when a session is. An
+   * empty hosts area shows `lastHostsPage` whatever this says; this is for
+   * bringing a page back while sessions are open, as Termius's Vaults tab
+   * does.
+   */
+  hostsPage: HostsPage | null;
+  /** The page the "Hosts" tab and the rail bring back. */
+  lastHostsPage: HostsPage;
+  /** The host the Known hosts page opens on, from a host's "Host key…". */
+  knownHostsFocus: { host: string; port: number } | null;
+  /**
+   * The host being edited beside that page: a saved host's id, "" for a new
+   * one, or null when nothing is. The form docks there rather than over it,
+   * so every host stays in view while one is being filled in.
+   */
+  hostEditor: string | null;
+  /** What the new-host form holds so far, drawn as a card in the grid. */
+  hostDraft: { name: string; host: string; username: string; folder: string } | null;
   openSettings: (section?: SettingsSection) => void;
   closeSettings: () => void;
   showSnippets: (on: boolean) => void;
+  /** Bring a hosts page in front, or the sessions back with null. */
+  showHostsPage: (page: HostsPage | null) => void;
+  /** The Known hosts page, opened on one host's keys. */
+  openKnownHosts: (focus: { host: string; port: number }) => void;
+  /** Open the host form beside the hosts page: an id, or "" for a new host. */
+  editHost: (id: string) => void;
+  closeHostEditor: () => void;
+  setHostDraft: (draft: ShellState["hostDraft"]) => void;
 }
 
 export const useShellStore = create<ShellState>((set) => ({
   settings: null,
   snippets: false,
+  hostsPage: null,
+  lastHostsPage: "hosts",
+  knownHostsFocus: null,
+  hostEditor: null,
+  hostDraft: null,
   openSettings: (section = "terminal") => set({ settings: section }),
   closeSettings: () => set({ settings: null }),
   showSnippets: (on) => set({ snippets: on, settings: null }),
+  showHostsPage: (page) =>
+    set(
+      page
+        ? { hostsPage: page, lastHostsPage: page, knownHostsFocus: null, settings: null, snippets: false }
+        : // The sessions come forward: the form beside the page goes with it.
+          { hostsPage: null, hostEditor: null, hostDraft: null }
+    ),
+  openKnownHosts: (focus) => {
+    const ws = useWorkspacesStore.getState();
+    if (ws.mode !== "hosts") ws.setMode("hosts");
+    set({ hostsPage: "known", lastHostsPage: "known", knownHostsFocus: focus, settings: null, snippets: false });
+  },
+  editHost: (id) => {
+    // Every way in (the panel's ＋, a card, a menu) docks the form beside
+    // whichever hosts page is up, or the hosts themselves, in hosts mode.
+    const ws = useWorkspacesStore.getState();
+    if (ws.mode !== "hosts") ws.setMode("hosts");
+    set((s) => {
+      const page = s.hostsPage ?? "hosts";
+      return { hostsPage: page, lastHostsPage: page, hostEditor: id, hostDraft: null, settings: null, snippets: false };
+    });
+  },
+  closeHostEditor: () => set({ hostEditor: null, hostDraft: null }),
+  setHostDraft: (hostDraft) => set({ hostDraft }),
 }));
 
 /** Which list the panel shows, and which rail item is lit. */

@@ -75,3 +75,68 @@ export const ChevronIcon = (p: Props) => (
     <path d="m9 6 6 6-6 6" />
   </Glyph>
 );
+
+export const SearchIcon = (p: Props) => (
+  <Glyph {...p}>
+    <circle cx="11" cy="11" r="7" />
+    <path d="m20 20-3.5-3.5" />
+  </Glyph>
+);
+
+export const PencilIcon = (p: Props) => (
+  <Glyph {...p}>
+    <path d="M4 20h4L19 9a2.83 2.83 0 0 0-4-4L4 16z" />
+    <path d="m13.5 6.5 4 4" />
+  </Glyph>
+);
+
+/** Four tiles: a page of everything, as opposed to one open item. */
+export const GridIcon = (p: Props) => (
+  <Glyph {...p}>
+    <rect x="4" y="4" width="6.5" height="6.5" rx="1.5" />
+    <rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5" />
+    <rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5" />
+    <rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5" />
+  </Glyph>
+);
+
+export const PlusIcon = (p: Props) => (
+  <Glyph {...p}>
+    <path d="M12 5v14M5 12h14" />
+  </Glyph>
+);
+
+/** Two ways along one line: a port forwarded through. */
+export const ForwardIcon = (p: Props) => (
+  <Glyph {...p}>
+    <path d="M4 8h13M13 4l4 4-4 4" />
+    <path d="M20 16H7M11 12l-4 4 4 4" />
+  </Glyph>
+);
+
+/** A key's fingerprint: what known_hosts holds for each server. */
+export const FingerprintIcon = (p: Props) => (
+  <Glyph {...p}>
+    <path d="M6.5 18.5A9 9 0 0 1 5 13a7 7 0 0 1 14 0v1" />
+    <path d="M9 20a10 10 0 0 1-1.5-6 4.5 4.5 0 0 1 9 0c0 2.5-.4 4.6-1.2 6.4" />
+    <path d="M12 13.5c0 2.6-.5 5-1.6 6.9" />
+    <path d="M17.6 5.4A9.5 9.5 0 0 0 6.4 5.4" />
+  </Glyph>
+);
+
+/** Sliders: a terminal set up a certain way. */
+export const PresetIcon = (p: Props) => (
+  <Glyph {...p}>
+    <path d="M5 6h8M17 6h2M5 12h2M11 12h8M5 18h10M19 18h0" />
+    <circle cx="15" cy="6" r="2" />
+    <circle cx="9" cy="12" r="2" />
+    <circle cx="17" cy="18" r="2" />
+  </Glyph>
+);
+
+/** A folder: a host's files (the Files tab, over SFTP). */
+export const FolderIcon = (p: Props) => (
+  <Glyph {...p}>
+    <path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2.5h7a2 2 0 0 1 2 2v7.5a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z" />
+  </Glyph>
+);

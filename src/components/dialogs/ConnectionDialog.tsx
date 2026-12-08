@@ -10,7 +10,8 @@ import { StartupTasksEditor } from "./StartupTasksEditor";
 import { ipc } from "../../lib/ipc";
 import { emptyConnection, useConnectionsStore } from "../../stores/connections";
 import { useSettingsStore } from "../../stores/settings";
-import { Modal } from "../common/Modal";
+import { DockPanel, Modal } from "../common/Modal";
+import { useShellStore } from "../../stores/shell";
 import { Select } from "../common/Select";
 import { TagsField } from "../common/TagsField";
 import { ArrowRightIcon, ChevronIcon, CrossIcon } from "../common/icons";
@@ -18,6 +19,8 @@ import { ArrowRightIcon, ChevronIcon, CrossIcon } from "../common/icons";
 interface Props {
   connection: Connection | null; // null = create new
   onClose: () => void;
+  /** A column of the hosts page instead of a layer over the app. */
+  docked?: boolean;
 }
 
 /** Labels match what each kind does, not ssh's flag letters. */
@@ -37,9 +40,10 @@ const NEW_FOLDER = " new";
  *
  * It is a side panel rather than a centred dialog so the host list stays in
  * view, which is what makes "is this one already here?" answerable while
- * typing.
+ * typing. Docked on the hosts page it is a column beside every host, with no
+ * scrim, and a new host appears in the grid as it is typed.
  */
-export function ConnectionDialog({ connection, onClose }: Props) {
+export function ConnectionDialog({ connection, onClose, docked }: Props) {
   const save = useConnectionsStore((s) => s.save);
   const connections = useConnectionsStore((s) => s.connections);
   const defaultKeyPath = useSettingsStore((s) => s.terminal.defaultKeyPath);
@@ -48,6 +52,20 @@ export function ConnectionDialog({ connection, onClose }: Props) {
     connection ?? { ...emptyConnection(), keyPath: defaultKeyPath || null }
   );
   const [error, setError] = useState("");
+
+  // A new host is drawn in the grid beside the form as it is filled in, so it
+  // can be seen landing in its folder before it is saved.
+  const setHostDraft = useShellStore((s) => s.setHostDraft);
+  useEffect(() => {
+    if (!docked || connection) return;
+    const parsed = parseAddress(c.host);
+    setHostDraft({
+      name: c.name.trim(),
+      host: parsed.host,
+      username: (parsed.username ?? c.username).trim(),
+      folder: c.folder ?? "",
+    });
+  }, [docked, connection, c.host, c.name, c.username, c.folder, setHostDraft]);
   const [creatingFolder, setCreatingFolder] = useState(false);
   // Open when there is something in it to see. For a first host, folder and
   // tags are two more decisions in front of the one that matters.
@@ -165,8 +183,9 @@ export function ConnectionDialog({ connection, onClose }: Props) {
   const organizeSummary =
     [c.folder, c.tags.join(", ")].filter(Boolean).join(" · ") || "Folder and tags";
 
+  const Frame = docked ? DockPanel : Modal;
   return (
-    <Modal
+    <Frame
       side
       title={connection ? "Edit host" : "New host"}
       onClose={onClose}
@@ -542,6 +561,6 @@ export function ConnectionDialog({ connection, onClose }: Props) {
           {error}
         </div>
       )}
-    </Modal>
+    </Frame>
   );
 }
