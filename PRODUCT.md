@@ -109,8 +109,9 @@ Constraints:
 
 - App screenshots at 1440x860, with synthetic demo data (acme-web,
   billing-api, example.com hosts): `site/assets/spaces.png`,
-  `site/assets/hosts.png`, `site/assets/snippets.png`; older ones in
-  `docs/images/`. No screenshot of the Files (SFTP) tab exists yet.
+  `site/assets/hosts.png`, `site/assets/snippets.png`, and Settings in
+  `docs/images/settings.png`, all of the 0.5.0 look. No screenshot of the
+  Files (SFTP) tab exists yet.
 - Public repo, MIT license, PRIVACY.md and SECURITY.md, docs/ROADMAP.md.
 - Absent, and not to be fabricated: download counts, GitHub star counts,
   testimonials, user or company logos, benchmarks, press.

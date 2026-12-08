@@ -21,11 +21,11 @@ terminal. When it exits, the tab offers to reconnect.
 
 ## Screenshots
 
-![Workspace with a split terminal layout](docs/images/workspace.png)
+![A space with its terminals, the Agents list and the status bar](site/assets/spaces.png)
 
-![Connections and presets in the sidebar](docs/images/connections.png)
+![Hosts mode with an open SSH session](site/assets/hosts.png)
 
-![Settings](docs/images/settings.png)
+![Settings, on the Terminal page](docs/images/settings.png)
 
 ## Install
 
