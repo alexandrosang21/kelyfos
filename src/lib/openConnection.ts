@@ -1,6 +1,7 @@
 import type { Connection, Workspace } from "./types";
 import { emptyConnection, useConnectionsStore } from "../stores/connections";
 import { useFileTabsStore } from "../stores/fileTabs";
+import { useShellStore } from "../stores/shell";
 import { setRunOnce, takeRunOnce, useTerminalsStore } from "../stores/terminals";
 import { useWorkspacesStore } from "../stores/workspaces";
 import { getWorkspace, whenWorkspaceReady } from "./workspaceHandles";
@@ -32,6 +33,9 @@ export function openTerminalsOf(connectionId: string) {
  * one is "Open new session" in the context menu.
  */
 export function goToConnection(c: Connection) {
+  // Whatever the click opens or finds, it is a session to look at, so the
+  // hosts page steps aside for it.
+  useShellStore.getState().showHostsPage(null);
   const [first] = openTerminalsOf(c.id);
   if (!first) return openConnectionTerminal(c);
 
@@ -122,6 +126,7 @@ async function openTerminalIn(connection: Connection | null, opts: OpenOptions =
     takeRunOnce(id);
     throw e;
   }
+  useShellStore.getState().showHostsPage(null);
   useWorkspacesStore.getState().open(ws.id);
 }
 
@@ -192,6 +197,7 @@ export async function openHostFiles(c: Connection) {
   const existing = useFileTabsStore.getState().tabs.find((t) => t.connectionId === c.id && t.workspaceId === ws.id);
   const id = existing?.id ?? crypto.randomUUID();
   if (!existing) useFileTabsStore.getState().add({ id, workspaceId: ws.id, connectionId: c.id });
+  useShellStore.getState().showHostsPage(null);
   const wsState = useWorkspacesStore.getState();
   if (wsState.activeId !== ws.id) wsState.open(ws.id);
   // A new tab is selected as it is added; an existing one is brought forward.

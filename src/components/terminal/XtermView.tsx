@@ -22,6 +22,7 @@ import { broadcastTargets } from "../../stores/broadcast";
 import { useWorkspacesStore } from "../../stores/workspaces";
 import type { TerminalStatus } from "../../lib/types";
 import { ArrowDownIcon, ArrowUpIcon, CrossIcon } from "../common/icons";
+import { ConnectingCard } from "./ConnectingCard";
 
 /**
  * The font picker stores a single family, but a terminal needs a fallback for
@@ -190,6 +191,31 @@ export function XtermView({ terminalId, connectionId, workspaceId, shell }: Prop
   const endedRef = useRef(false);
   const restart = () => useTerminalsStore.getState().reconnect(terminalId);
 
+  // An ssh tab covers itself with ConnectingCard until ssh prints something a
+  // person can read. Shown only after a moment without any, so a fast login
+  // does not flash it. The ref is the fact for the output handler; the state
+  // is the card. A view lasts one session (reconnect remounts it).
+  const [connecting, setConnecting] = useState(false);
+  const awaitingRef = useRef(connectionId !== null);
+  const stopConnecting = () => {
+    awaitingRef.current = false;
+    setConnecting(false);
+  };
+  useEffect(() => {
+    if (!connectionId) return;
+    const t = window.setTimeout(() => {
+      if (awaitingRef.current && !endedRef.current) setConnecting(true);
+    }, 300);
+    return () => window.clearTimeout(t);
+  }, [connectionId]);
+  const closeTab = () => {
+    stopConnecting();
+    const def = useTerminalsStore
+      .getState()
+      .byWorkspace[workspaceId]?.find((t) => t.id === terminalId);
+    if (def) useTerminalsStore.getState().remove(def).catch(() => {});
+  };
+
   // A plain terminal runs a local shell; a saved connection runs the ssh client
   // itself, with no shell around it (see pty/mod.rs). Either way the session
   // ends when that process does.
@@ -253,6 +279,7 @@ export function XtermView({ terminalId, connectionId, workspaceId, shell }: Prop
         runOnce
       )
       .catch((e) => {
+        stopConnecting();
         setStatus(terminalId, { status: "error", message: String(e) });
         // No shell started, so the pane is otherwise blank; say why in it, the
         // way a status event's error is painted below. Covers a connection
@@ -495,6 +522,7 @@ export function XtermView({ terminalId, connectionId, workspaceId, shell }: Prop
     const prepareOutput = (bytes: Uint8Array): Uint8Array => {
       const enabled = useSettingsStore.getState().terminal.highlightOutput;
       const text = bytesToLatin1(bytes);
+      if (awaitingRef.current && hasVisibleText(text)) stopConnecting();
       const coloured = highlight(text, enabled);
 
       // "Was anyone looking when this arrived?" An unselected tab — and every
@@ -527,6 +555,7 @@ export function XtermView({ terminalId, connectionId, workspaceId, shell }: Prop
         // The card says why and offers the restart; the line marks where in
         // the output it happened, which the card would otherwise cover.
         endedRef.current = true;
+        stopConnecting();
         setEnded({ code: exitCode ?? null });
         term.writeln(
           `\r\n\x1b[90m— ${connectionId ? "connection closed" : "shell exited"} —\x1b[0m`
@@ -709,6 +738,9 @@ export function XtermView({ terminalId, connectionId, workspaceId, shell }: Prop
         </div>
       )}
       <div ref={hostRef} style={{ width: "100%", height: "100%" }} />
+      {connecting && connectionId && (
+        <ConnectingCard connectionId={connectionId} onShow={stopConnecting} onClose={closeTab} />
+      )}
       {ended && (
         <div className="session-ended" role="status">
           <div className="session-ended-text">
@@ -729,6 +761,22 @@ export function XtermView({ terminalId, connectionId, workspaceId, shell }: Prop
       )}
     </div>
   );
+}
+
+/**
+ * Whether a chunk of output holds anything a person would read, once escape
+ * sequences and control characters are taken out. ConPTY opens every session
+ * with mode and cursor sequences before the program has printed a byte, and
+ * those must not count as ssh having said something; a password or host-key
+ * question, an error, or the server's welcome all do.
+ */
+function hasVisibleText(text: string): boolean {
+  const stripped = text
+    .replace(/\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)/g, "") // OSC
+    .replace(/\x1b\[[0-?]*[ -\/]*[@-~]/g, "") // CSI
+    .replace(/\x1b[@-_]/g, "") // other two-byte escapes
+    .replace(/[\x00-\x1f\x7f-\x9f]/g, "");
+  return /\S/.test(stripped);
 }
 
 /**

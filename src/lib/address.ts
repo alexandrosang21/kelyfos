@@ -65,3 +65,18 @@ export function parseAddress(raw: string): ParsedAddress {
   if (port !== undefined && port >= 1 && port <= 65535) parsed.port = port;
   return parsed;
 }
+
+/**
+ * An address typed into a search field, when it is one: it has to name a user,
+ * since a host needs one to be saved and ssh would otherwise guess. Anything
+ * that splits to more than a single host token (an ssh command with other
+ * options, a sentence) is left as an ordinary search. The palette and the
+ * hosts page both offer to connect to it.
+ */
+export function typedAddress(query: string) {
+  const q = query.trim();
+  if (!q.includes("@")) return null;
+  const { host, username, port } = parseAddress(q);
+  if (!username || !host || /\s/.test(host)) return null;
+  return { host, username, port: port ?? 22 };
+}

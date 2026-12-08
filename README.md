@@ -8,9 +8,11 @@ telemetry.
   drag-and-drop layouts. The list shows each space's git branch, and every
   Claude Code session drawn as one line of stops, grouped by whether it is
   waiting for you, working, or idle.
-- **Hosts** (the second icon on the rail at the left): saved SSH hosts and
-  presets, with their sessions in an area of their own, apart from the
-  projects. Snippets and Settings have their own places on the rail.
+- **Hosts** (the second icon on the rail at the left): saved SSH hosts as
+  cards by folder, as in Termius's vault, with pages beside them for port
+  forwarding, known hosts and presets. Their sessions open in an area of
+  their own, apart from the projects, behind a "Hosts" item at the head of
+  the tab strip. Snippets and Settings have their own places on the rail.
 
 Built with **Tauri 2 + Rust**, **React + TypeScript + Zustand**, **xterm.js**,
 **FlexLayout**, and **SQLite**.

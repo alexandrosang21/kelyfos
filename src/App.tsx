@@ -5,7 +5,8 @@ import "./styles/global.css";
 
 import { Sidebar } from "./components/sidebar/Sidebar";
 import { TitleBar } from "./components/layout/TitleBar";
-import { HomeView } from "./components/layout/HomeView";
+import { HostsPages } from "./components/hosts/HostsPages";
+import { useHostsPageInFront } from "./components/hosts/useHostsPage";
 import { SpacesHome } from "./components/layout/SpacesHome";
 import { SpacePanel } from "./components/layout/SpacePanel";
 import { ModToasts } from "./components/dialogs/ModsSettings";
@@ -127,6 +128,9 @@ function App() {
   const activeSpace = workspaces.find(
     (w) => w.id === activeId && w.kind !== "hosts" && w.folder
   );
+  // A hosts page: what an empty hosts area shows, and, over open sessions,
+  // what the "Hosts" item at the head of their tab strip brings back.
+  const hostsPage = useHostsPageInFront();
 
   useTerminalZoom();
   useCloseTerminalHotkey();
@@ -189,17 +193,13 @@ function App() {
             {/* Each half has its own home for when it has nothing in front. The
                 open workspaces stay mounted underneath, hidden, so switching
                 modes never restarts a session. */}
-            {!activeId &&
-              (mode === "hosts" ? (
-                <HomeView onOpenQuickSearch={() => setQuickSearchOpen(true)} />
-              ) : (
-                <SpacesHome />
-              ))}
+            {!activeId && mode !== "hosts" && <SpacesHome />}
             {openIds.map((id) => {
               const w = workspaces.find((x) => x.id === id);
               if (!w) return null;
               return <WorkspaceView key={id} workspace={w} visible={id === activeId} />;
             })}
+            {hostsPage && <HostsPages page={hostsPage.page} overTabs={hostsPage.overTabs} />}
           </div>
           {activeSpace && spacePanel && (
             <SpacePanel

@@ -98,6 +98,19 @@ own pull request.
 - **Agents** drawn as one line with a stop per agent; a waiting stop is ringed
   and pulses. Teams show once you have made one.
 
+### Since 0.5.0
+
+- **Hosts like Termius's vault**: every host as a card, by folder, with a
+  field that finds one or connects to a typed `user@host`. The host form docks
+  on the right instead of covering the list, and a new host shows as a card
+  while it is typed. Port forwarding (every rule, by host), Known hosts and
+  Presets are pages beside it, listed in the panel, which shows only while a
+  page is in front: a session gets the whole width. A "Hosts" item heads the
+  tab strip to bring the pages back.
+- **Connecting screen**: an ssh tab shows the route (this computer, any jump
+  hosts, the server) until ssh prints something, so a password or host-key
+  question is never covered.
+
 ## Next
 
 Sizes are rough: S a day or less, M a few days, L a week or more.

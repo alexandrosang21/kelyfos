@@ -3,22 +3,22 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { ipc } from "../../lib/ipc";
 import { noAutoAssist } from "../../lib/inputProps";
 import type { KnownHostsFile } from "../../lib/types";
-import { Modal } from "../common/Modal";
-
-interface Props {
-  onClose: () => void;
-  /** Open on one host's keys, found the way ssh finds them (hashed or not). */
-  focus?: { host: string; port: number };
-}
+import { useShellStore } from "../../stores/shell";
+import { SearchIcon } from "../common/icons";
 
 /**
  * ~/.ssh/known_hosts without a text editor (modules/known_hosts): every key
  * OpenSSH has accepted, with the fingerprint as ssh prints it, and the means
  * to remove the ones that are stale. The usual reason to be here is a server
  * that was rebuilt: ssh refuses it ("REMOTE HOST IDENTIFICATION HAS
- * CHANGED") until its old key is gone.
+ * CHANGED") until its old key is gone. A host's "Host key…" opens it on that
+ * host's keys (shell store `knownHostsFocus`).
+ *
+ * It was a dialog; it is a hosts page now, as Termius has one, since the file
+ * belongs to every host rather than to one.
  */
-export function KnownHostsDialog({ onClose, focus }: Props) {
+export function KnownHostsPage() {
+  const focus = useShellStore((s) => s.knownHostsFocus);
   const [file, setFile] = useState<KnownHostsFile | null>(null);
   const [error, setError] = useState("");
   const [query, setQuery] = useState(focus?.host ?? "");
@@ -50,6 +50,7 @@ export function KnownHostsDialog({ onClose, focus }: Props) {
   }, []);
 
   useEffect(() => {
+    if (focus) setQuery(focus.host);
     load().then(async () => {
       if (focus) setSelected(new Set(await lookUp(focus.host, focus.port)));
     });
@@ -102,89 +103,95 @@ export function KnownHostsDialog({ onClose, focus }: Props) {
   };
 
   return (
-    <Modal
-      side
-      title="Known hosts"
-      onClose={onClose}
-      width={560}
-      footer={
-        <>
-          <button className="btn" onClick={onClose}>Close</button>
-          {confirming ? (
+    <>
+      <h2>Known hosts</h2>
+      <p className="hosts-page-lede">
+        The keys ssh has accepted, from {file?.path ?? "~/.ssh/known_hosts"}. Remove a host's old
+        key when its server was rebuilt and ssh refuses it; the next connection asks you to accept
+        the new one.
+      </p>
+
+      <div className="hosts-home-bar">
+        <div className="hosts-search">
+          <SearchIcon size={15} />
+          <input
+            {...noAutoAssist}
+            value={query}
+            placeholder="Filter by host or fingerprint"
+            aria-label="Filter known hosts"
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setFound(null);
+            }}
+            onKeyDown={(e) => e.key === "Enter" && findTyped()}
+          />
+          {hashedCount > 0 && (
+            <button
+              className="btn small"
+              disabled={!q}
+              onClick={findTyped}
+              title="Ask OpenSSH which lines are this host's, hashed names included"
+            >
+              Find host
+            </button>
+          )}
+        </div>
+        {confirming ? (
+          <>
+            <button className="btn" onClick={() => setConfirming(false)}>
+              Cancel
+            </button>
             <button className="btn danger" disabled={busy} onClick={remove}>
               {busy ? "Removing…" : `Remove ${selected.size} key${selected.size === 1 ? "" : "s"}`}
             </button>
-          ) : (
-            <button className="btn primary" disabled={!selected.size} onClick={() => setConfirming(true)}>
-              Remove selected…
-            </button>
-          )}
-        </>
-      }
-    >
-      <span className="hint">
-        The keys ssh has accepted, from {file?.path ?? "~/.ssh/known_hosts"}. Remove a
-        host's old key when its server was rebuilt and ssh refuses it; the next
-        connection asks you to accept the new one.
-      </span>
-      {confirming && (
-        <div className="known-hosts-warning">
-          ssh will ask about these hosts again on the next connection, and you
-          should compare the fingerprint it shows before saying yes.
-        </div>
-      )}
-
-      <div className="form-inline" style={{ marginTop: 12 }}>
-        <input
-          {...noAutoAssist}
-          style={{ flex: 1 }}
-          value={query}
-          placeholder="Filter by host or fingerprint"
-          onChange={(e) => {
-            setQuery(e.target.value);
-            setFound(null);
-          }}
-          onKeyDown={(e) => e.key === "Enter" && findTyped()}
-        />
-        {hashedCount > 0 && (
-          <button className="btn" disabled={!q} onClick={findTyped} title="Ask OpenSSH which lines are this host's, hashed names included">
-            Find host
+          </>
+        ) : (
+          <button className="btn" disabled={!selected.size} onClick={() => setConfirming(true)}>
+            Remove selected…
           </button>
         )}
       </div>
+
+      {confirming && (
+        <div className="known-hosts-warning">
+          ssh will ask about these hosts again on the next connection, and you should compare the
+          fingerprint it shows before saying yes.
+        </div>
+      )}
       {hashedCount > 0 && (
         <span className="hint">
           {hashedCount} name{hashedCount === 1 ? " is" : "s are"} hashed and cannot be read. Type a
           host (or host:port) and press Find host to see which are its.
         </span>
       )}
-
-      {error && <div className="import-error" style={{ marginTop: 8 }}>{error}</div>}
-      {done && <div className="hint" style={{ marginTop: 8 }}>{done}</div>}
-      {file && !file.exists && <div className="hint" style={{ marginTop: 12 }}>There is no known_hosts file yet.</div>}
+      {error && <div className="import-error">{error}</div>}
+      {done && <div className="hint">{done}</div>}
+      {file && !file.exists && <p className="hosts-home-none">There is no known_hosts file yet.</p>}
       {file && file.exists && rows.length === 0 && (
-        <div className="hint" style={{ marginTop: 12 }}>{q ? "No key matches." : "No keys."}</div>
+        <p className="hosts-home-none">{q ? "No key matches." : "No keys."}</p>
       )}
 
-      <div className="import-list">
-        {rows.map((e) => (
-          <label key={e.line} className="import-row known-host-row">
-            <input type="checkbox" checked={selected.has(e.line)} onChange={() => toggle(e.line)} />
-            <span className="import-row-text">
-              <span className="import-row-name">
-                {e.hashed ? <em className="known-host-hashed">Hashed name</em> : e.hosts.join(", ")}
-                {e.marker && <span className="known-host-marker">{e.marker.slice(1)}</span>}
+      {rows.length > 0 && (
+        <div className="import-list known-hosts-list">
+          {rows.map((e) => (
+            <label key={e.line} className="import-row known-host-row">
+              <input type="checkbox" checked={selected.has(e.line)} onChange={() => toggle(e.line)} />
+              <span className="import-row-text">
+                <span className="import-row-name">
+                  {e.hashed ? <em className="known-host-hashed">Hashed name</em> : e.hosts.join(", ")}
+                  {e.marker && <span className="known-host-marker">{e.marker.slice(1)}</span>}
+                </span>
+                <span className="hint known-host-key">
+                  {e.keyType} · {e.fingerprint} · line {e.line}
+                </span>
               </span>
-              <span className="hint known-host-key">
-                {e.keyType} · {e.fingerprint} · line {e.line}
-              </span>
-            </span>
-          </label>
-        ))}
-      </div>
+            </label>
+          ))}
+        </div>
+      )}
       {file && file.skipped > 0 && (
         <span className="hint">{file.skipped} line(s) could not be read and are left as they are.</span>
       )}
-    </Modal>
+    </>
   );
 }

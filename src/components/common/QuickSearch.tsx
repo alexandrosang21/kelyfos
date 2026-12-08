@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 
-import { parseAddress } from "../../lib/address";
+import { typedAddress } from "../../lib/address";
 import { hostAddress, hostLine } from "../../lib/hosts";
 import { findSavedHost, goToConnection, quickConnect } from "../../lib/openConnection";
 import { openPresetTerminal } from "../../lib/openPreset";
@@ -56,20 +56,6 @@ interface Item {
 
 interface Props {
   onClose: () => void;
-}
-
-/**
- * An address typed into the palette, when it is one: it has to name a user,
- * since a host needs one to be saved and ssh would otherwise guess. Anything
- * that splits to more than a single host token (an ssh command with other
- * options, a sentence) is left as an ordinary search.
- */
-function typedAddress(query: string) {
-  const q = query.trim();
-  if (!q.includes("@")) return null;
-  const { host, username, port } = parseAddress(q);
-  if (!username || !host || /\s/.test(host)) return null;
-  return { host, username, port: port ?? 22 };
 }
 
 /**
