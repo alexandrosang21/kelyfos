@@ -12,6 +12,7 @@ import {
   UiSettings,
 } from "../lib/themes";
 import type { TagColorMap } from "../lib/tags";
+import { DEFAULT_STAT_PILLS, LEGACY_DEFAULT_STAT_PILLS } from "../lib/statsPills";
 
 interface SettingsState {
   ui: UiSettings;
@@ -79,7 +80,16 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
 
   load: async () => {
     const all = await ipc.settingsGetAll();
-    const ui = { ...defaultUiSettings, ...(all["ui"] as object | undefined) };
+    const ui: UiSettings = { ...defaultUiSettings, ...(all["ui"] as object | undefined) };
+    // A list identical to the old all-on default was inherited, not chosen:
+    // trim it to the new default. Compared as sets, since toggling a pill off
+    // and on again appends it at the end. Written back on the next setUi.
+    if (
+      ui.statsPills.length === LEGACY_DEFAULT_STAT_PILLS.length &&
+      LEGACY_DEFAULT_STAT_PILLS.every((k) => ui.statsPills.includes(k))
+    ) {
+      ui.statsPills = DEFAULT_STAT_PILLS;
+    }
     const terminal = sanitizeTerminal({
       ...defaultTerminalSettings,
       ...(all["terminal"] as object | undefined),

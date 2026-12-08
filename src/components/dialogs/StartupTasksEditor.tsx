@@ -2,6 +2,7 @@ import { useState, type DragEvent } from "react";
 import type { StartupTask } from "../../lib/types";
 import { noAutoAssist } from "../../lib/inputProps";
 import { Select } from "../common/Select";
+import { CrossIcon } from "../common/icons";
 
 interface Props {
   tasks: StartupTask[];
@@ -134,11 +135,12 @@ export function StartupTasksEditor({ tasks, onChange }: Props) {
             )}
             {task.type === "wait" && <span className="hint">ms</span>}
             <button
-              className="btn danger"
+              className="btn danger icon"
               title="Remove"
+              aria-label="Remove this step"
               onClick={() => onChange(tasks.filter((_, idx) => idx !== i))}
             >
-              ✕
+              <CrossIcon />
             </button>
           </div>
         );

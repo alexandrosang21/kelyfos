@@ -6,6 +6,7 @@ import type { Connection, FileEntry, FileListing, FilesPrompt } from "../../lib/
 import { useSettingsStore } from "../../stores/settings";
 import { ContextMenu, type MenuItem } from "../common/ContextMenu";
 import { ScrollArea } from "../common/ScrollArea";
+import { ArrowDownIcon, ArrowLeftIcon, ArrowRightIcon, ArrowUpIcon, RefreshIcon } from "../common/icons";
 
 /**
  * A host's files beside this computer's, Termius style: the left side is
@@ -568,7 +569,7 @@ export function FilesView({ connection }: { connection: Connection }) {
             disabled={l?.parent === null || l?.parent === undefined}
             onClick={() => up(side)}
           >
-            ↑
+            <ArrowUpIcon />
           </button>
           <input
             className="host-files-path"
@@ -583,7 +584,7 @@ export function FilesView({ connection }: { connection: Connection }) {
             aria-label={side === "local" ? "Folder on this computer" : "Folder on the server"}
           />
           <button className="space-panel-refresh" title="Read again (F5)" disabled={!l} onClick={() => l && p.load(l.path)}>
-            ↻
+            <RefreshIcon />
           </button>
         </div>
         {inlineFor(side)}
@@ -644,7 +645,7 @@ export function FilesView({ connection }: { connection: Connection }) {
                 title={remote.listing ? `Copy the selection to ${remote.listing.path} on ${connection.name}` : ""}
                 onClick={() => copy("local", local.chosen)}
               >
-                Upload →
+                Upload <ArrowRightIcon size={13} />
               </button>
               <button className="btn" disabled={!local.listing?.path} onClick={() => ask("local", { kind: "mkdir" })}>
                 New folder
@@ -665,7 +666,7 @@ export function FilesView({ connection }: { connection: Connection }) {
                   title={local.listing?.path ? `Copy the selection to ${local.listing.path}` : "Open a folder on this computer first"}
                   onClick={() => copy("remote", remote.chosen)}
                 >
-                  ← Download
+                  <ArrowLeftIcon size={13} /> Download
                 </button>
                 <button className="btn" onClick={() => ask("remote", { kind: "mkdir" })}>
                   New folder
@@ -706,7 +707,7 @@ export function FilesView({ connection }: { connection: Connection }) {
         <div className="host-files-transfers files-transfers">
           {transfers.map((t) => (
             <div key={t.id} className={`host-transfer ${t.state}`} title={t.error ?? (t.skipped?.length ? `Skipped:\n${t.skipped.join("\n")}` : "")}>
-              <span className="host-transfer-dir">{t.dir === "up" ? "↑" : "↓"}</span>
+              <span className="host-transfer-dir">{t.dir === "up" ? <ArrowUpIcon size={12} /> : <ArrowDownIcon size={12} />}</span>
               <span className="host-transfer-name">{t.name}</span>
               <span className="host-transfer-state">
                 {t.state === "waiting"

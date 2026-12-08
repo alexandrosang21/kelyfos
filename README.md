@@ -5,12 +5,12 @@ SSH client beside it, for macOS and Windows. No cloud, no accounts, no
 telemetry.
 
 - **Spaces** (the main view): one per project folder, with its own tabs and
-  drag-and-drop layouts. The sidebar shows each space's git branch, and every
-  Claude Code session grouped by whether it is working, waiting for you, or
-  idle.
-- **Hosts mode** (the switch at the top of the sidebar): saved SSH hosts,
-  snippets and presets, with their sessions in an area of their own, apart
-  from the projects.
+  drag-and-drop layouts. The list shows each space's git branch, and every
+  Claude Code session drawn as one line of stops, grouped by whether it is
+  waiting for you, working, or idle.
+- **Hosts** (the second icon on the rail at the left): saved SSH hosts and
+  presets, with their sessions in an area of their own, apart from the
+  projects. Snippets and Settings have their own places on the rail.
 
 Built with **Tauri 2 + Rust**, **React + TypeScript + Zustand**, **xterm.js**,
 **FlexLayout**, and **SQLite**.

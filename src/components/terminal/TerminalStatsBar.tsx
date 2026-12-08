@@ -4,6 +4,7 @@ import { STAT_PILLS } from "../../lib/statsPills";
 import type { SessionStats } from "../../lib/types";
 import { useHorizontalWheelScroll } from "../../lib/wheelScroll";
 import { useAgentsStore } from "../../stores/agents";
+import { useConnectionsStore } from "../../stores/connections";
 import { useSettingsStore } from "../../stores/settings";
 
 /** How often the numbers are re-read. The backend parses only the bytes added
@@ -43,7 +44,34 @@ function useOnScreen(ref: React.RefObject<HTMLElement | null>) {
 
 interface Props {
   terminalId: string;
+  /** The saved host this terminal is an ssh session to, if it is one. */
+  connectionId: string | null;
 }
+
+/** Glyphs for the facts a status bar is read for at a glance; the rest keep
+ *  their word label, since a numeric fact has no picture that says which one. */
+const ICONS: Record<string, React.ReactNode> = {
+  place: (
+    <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <rect x="3" y="4" width="18" height="12" rx="2" />
+      <path d="M8 20h8M12 16v4" />
+    </svg>
+  ),
+  host: (
+    <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
+      <rect x="3" y="4" width="18" height="6.5" rx="1.5" />
+      <rect x="3" y="13.5" width="18" height="6.5" rx="1.5" />
+    </svg>
+  ),
+  branch: (
+    <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
+      <circle cx="6" cy="5" r="2" />
+      <circle cx="6" cy="19" r="2" />
+      <circle cx="18" cy="7" r="2" />
+      <path d="M6 7v10M18 9c0 5-12 3-12 8" />
+    </svg>
+  ),
+};
 
 interface PillValue {
   value: string;
@@ -77,10 +105,13 @@ function formatCount(n: number): string {
  * Which pills appear is the user's choice; the order is the catalogue's, so
  * toggling one never rearranges the rest.
  */
-export function TerminalStatsBar({ terminalId }: Props) {
+export function TerminalStatsBar({ terminalId, connectionId }: Props) {
   const enabled = useSettingsStore((s) => s.ui.statsBar);
   const chosen = useSettingsStore((s) => s.ui.statsPills);
   const agent = useAgentsStore((s) => s.byTerminal[terminalId]);
+  const host = useConnectionsStore((s) =>
+    connectionId ? s.connections.find((c) => c.id === connectionId) : undefined
+  );
   const [cwd, setCwd] = useState<string | null>(null);
   const [branch, setBranch] = useState<string | null>(null);
   const [stats, setStats] = useState<SessionStats | null>(null);
@@ -142,6 +173,17 @@ export function TerminalStatsBar({ terminalId }: Props) {
   if (!enabled) return probe;
 
   const values: Record<string, PillValue> = {};
+
+  // Known without asking anything, so the bar always has its first fact.
+  values.place = host
+    ? {
+        value: host.name,
+        title: `An ssh session to ${host.username ? `${host.username}@` : ""}${host.host}${
+          host.port && host.port !== 22 ? `:${host.port}` : ""
+        }`,
+        copy: host.host,
+      }
+    : { value: "This computer", title: cwd ? `A local terminal in ${cwd}` : "A local terminal" };
 
   if (branch) {
     values.branch = {
@@ -222,7 +264,7 @@ export function TerminalStatsBar({ terminalId }: Props) {
     };
     values.compactions = {
       value: String(stats.compactions),
-      title: "Times the conversation was compacted — a sign of context pressure",
+      title: "Times the conversation was compacted: a sign of context pressure",
     };
     values.rework = {
       value: String(stats.userModifiedAfterEdit),
@@ -261,7 +303,7 @@ export function TerminalStatsBar({ terminalId }: Props) {
     values.id = {
       value: `${stats.id.slice(0, 8)}…`,
       copy: stats.id,
-      title: `${stats.id}\n\nClick to copy the full id — pass it to \`claude --resume\`.`,
+      title: `${stats.id}\n\nClick to copy the full id, to pass to \`claude --resume\`.`,
     };
   }
 
@@ -282,6 +324,7 @@ export function TerminalStatsBar({ terminalId }: Props) {
     <div className="stats-bar" ref={wheelRef}>
       {visible.map((pill) => {
         const v = values[pill.key];
+        const icon = pill.key === "place" ? ICONS[host ? "host" : "place"] : ICONS[pill.key];
         return (
           <button
             key={pill.key}
@@ -289,7 +332,18 @@ export function TerminalStatsBar({ terminalId }: Props) {
             title={`${v.title}\n\nClick to copy`}
             onClick={() => copy(pill.key, v.copy ?? v.value)}
           >
-            <span className="stat-pill-label">{pill.label}</span>
+            {icon ? (
+              <span className="stat-pill-icon">{icon}</span>
+            ) : pill.key === "session" ? (
+              // The session's clock carries the agent's state as its dot, the
+              // same colours the tab and the agents list use.
+              <span className="stat-pill-label">
+                <span className={`stat-pill-dot ${agent?.phase ?? "idle"}`} />
+                Claude
+              </span>
+            ) : (
+              <span className="stat-pill-label">{pill.label}</span>
+            )}
             <span className="stat-pill-value">
               {copied === pill.key ? "copied" : v.value}
             </span>

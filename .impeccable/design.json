@@ -1,49 +1,785 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-04T00:00:00Z",
+  "generatedAt": "2026-12-08T00:00:00Z",
   "title": "Design System: Kelyfos",
-  "scope": "The public landing page in site/. The desktop app's styling (src/styles/global.css) is not part of this record.",
+  "scope": "Two scoped systems. Unprefixed tokens, components and the 'narrative' block belong to the public landing page in site/ (The Specimen Plate). Tokens prefixed app-, components named 'App: ...' and the 'narrativeApp' block belong to the desktop app in src/ (Transit Signage; source of truth src/styles/global.css :root). Neither is carried into the other surface.",
   "extensions": {
     "colorMeta": {
-      "ink": { "role": "neutral", "displayName": "Deep-Sea Ink", "tonalRamp": ["oklch(12% 0.02 245)", "oklch(18% 0.035 245)", "oklch(22.5% 0.04 245)", "oklch(26% 0.045 245)", "oklch(29% 0.05 245)", "oklch(40% 0.045 245)", "oklch(60% 0.03 245)", "oklch(90% 0.01 245)"] },
-      "ink-2": { "role": "neutral", "displayName": "Lifted Ink", "tonalRamp": ["oklch(15% 0.02 245)", "oklch(22.5% 0.04 245)", "oklch(26% 0.045 245)", "oklch(29% 0.05 245)", "oklch(35% 0.05 245)", "oklch(45% 0.045 245)", "oklch(65% 0.03 245)", "oklch(92% 0.01 245)"] },
-      "ink-3": { "role": "neutral", "displayName": "Raised Ink", "tonalRamp": ["oklch(15% 0.02 245)", "oklch(22% 0.035 245)", "oklch(26% 0.045 245)", "oklch(29% 0.05 245)", "oklch(36% 0.05 245)", "oklch(48% 0.045 245)", "oklch(68% 0.03 245)", "oklch(93% 0.01 245)"] },
-      "line": { "role": "neutral", "displayName": "Hairline", "canonical": "rgba(236, 231, 244, 0.12)" },
-      "line-2": { "role": "neutral", "displayName": "Strong Hairline", "canonical": "rgba(236, 231, 244, 0.26)" },
-      "nacre": { "role": "primary", "displayName": "Nacre", "tonalRamp": ["oklch(18% 0.02 300)", "oklch(30% 0.03 300)", "oklch(45% 0.035 300)", "oklch(60% 0.035 300)", "oklch(72% 0.03 300)", "oklch(82% 0.025 300)", "oklch(92.5% 0.018 300)", "oklch(97% 0.008 300)"] },
-      "nacre-2": { "role": "neutral", "displayName": "Nacre Mist", "tonalRamp": ["oklch(18% 0.02 295)", "oklch(30% 0.03 295)", "oklch(45% 0.035 295)", "oklch(60% 0.035 295)", "oklch(80% 0.035 295)", "oklch(86% 0.025 295)", "oklch(92% 0.015 295)", "oklch(97% 0.006 295)"] },
-      "nacre-3": { "role": "neutral", "displayName": "Nacre Shade", "tonalRamp": ["oklch(18% 0.02 295)", "oklch(30% 0.03 295)", "oklch(45% 0.035 295)", "oklch(55% 0.035 295)", "oklch(68% 0.035 295)", "oklch(80% 0.025 295)", "oklch(90% 0.015 295)", "oklch(97% 0.006 295)"] },
-      "rust": { "role": "secondary", "displayName": "Tiger Rust", "tonalRamp": ["oklch(22% 0.05 45)", "oklch(34% 0.09 45)", "oklch(46% 0.12 45)", "oklch(60% 0.14 45)", "oklch(70% 0.12 45)", "oklch(80% 0.08 45)", "oklch(89% 0.045 45)", "oklch(96% 0.015 45)"] },
-      "wait": { "role": "tertiary", "displayName": "Waiting Amber", "tonalRamp": ["oklch(25% 0.05 70)", "oklch(38% 0.08 70)", "oklch(52% 0.11 70)", "oklch(65% 0.13 70)", "oklch(76% 0.13 70)", "oklch(84% 0.09 70)", "oklch(91% 0.05 70)", "oklch(96% 0.02 70)"] },
-      "work": { "role": "tertiary", "displayName": "Working Violet", "tonalRamp": ["oklch(22% 0.06 290)", "oklch(34% 0.1 290)", "oklch(46% 0.13 290)", "oklch(58% 0.14 290)", "oklch(67% 0.14 290)", "oklch(78% 0.1 290)", "oklch(88% 0.055 290)", "oklch(96% 0.02 290)"] },
-      "idle": { "role": "tertiary", "displayName": "Idle Green", "tonalRamp": ["oklch(22% 0.04 160)", "oklch(34% 0.07 160)", "oklch(48% 0.1 160)", "oklch(62% 0.11 160)", "oklch(75% 0.11 160)", "oklch(84% 0.08 160)", "oklch(91% 0.045 160)", "oklch(96% 0.02 160)"] },
-      "pearl-ground": { "role": "neutral", "displayName": "Pearl Lining", "canonical": "linear-gradient(112deg, #f4e4ee 0%, #e9e4f6 38%, #e3eef0 70%, #ece4f3 100%)", "tonalRamp": ["oklch(25% 0.02 300)", "oklch(40% 0.03 300)", "oklch(55% 0.035 300)", "oklch(70% 0.035 300)", "oklch(82% 0.03 300)", "oklch(88% 0.025 300)", "oklch(92.5% 0.025 300)", "oklch(97% 0.01 300)"] },
-      "pearl-2": { "role": "neutral", "displayName": "Pearl Text", "tonalRamp": ["oklch(18% 0.02 265)", "oklch(26% 0.03 265)", "oklch(31% 0.035 265)", "oklch(38% 0.035 265)", "oklch(52% 0.03 265)", "oklch(68% 0.02 265)", "oklch(84% 0.012 265)", "oklch(95% 0.005 265)"] },
-      "white": { "role": "neutral", "displayName": "White", "canonical": "#ffffff" }
+      "ink": {
+        "role": "neutral",
+        "displayName": "Deep-Sea Ink",
+        "tonalRamp": [
+          "oklch(12% 0.02 245)",
+          "oklch(18% 0.035 245)",
+          "oklch(22.5% 0.04 245)",
+          "oklch(26% 0.045 245)",
+          "oklch(29% 0.05 245)",
+          "oklch(40% 0.045 245)",
+          "oklch(60% 0.03 245)",
+          "oklch(90% 0.01 245)"
+        ]
+      },
+      "ink-2": {
+        "role": "neutral",
+        "displayName": "Lifted Ink",
+        "tonalRamp": [
+          "oklch(15% 0.02 245)",
+          "oklch(22.5% 0.04 245)",
+          "oklch(26% 0.045 245)",
+          "oklch(29% 0.05 245)",
+          "oklch(35% 0.05 245)",
+          "oklch(45% 0.045 245)",
+          "oklch(65% 0.03 245)",
+          "oklch(92% 0.01 245)"
+        ]
+      },
+      "ink-3": {
+        "role": "neutral",
+        "displayName": "Raised Ink",
+        "tonalRamp": [
+          "oklch(15% 0.02 245)",
+          "oklch(22% 0.035 245)",
+          "oklch(26% 0.045 245)",
+          "oklch(29% 0.05 245)",
+          "oklch(36% 0.05 245)",
+          "oklch(48% 0.045 245)",
+          "oklch(68% 0.03 245)",
+          "oklch(93% 0.01 245)"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "rgba(236, 231, 244, 0.12)"
+      },
+      "line-2": {
+        "role": "neutral",
+        "displayName": "Strong Hairline",
+        "canonical": "rgba(236, 231, 244, 0.26)"
+      },
+      "nacre": {
+        "role": "primary",
+        "displayName": "Nacre",
+        "tonalRamp": [
+          "oklch(18% 0.02 300)",
+          "oklch(30% 0.03 300)",
+          "oklch(45% 0.035 300)",
+          "oklch(60% 0.035 300)",
+          "oklch(72% 0.03 300)",
+          "oklch(82% 0.025 300)",
+          "oklch(92.5% 0.018 300)",
+          "oklch(97% 0.008 300)"
+        ]
+      },
+      "nacre-2": {
+        "role": "neutral",
+        "displayName": "Nacre Mist",
+        "tonalRamp": [
+          "oklch(18% 0.02 295)",
+          "oklch(30% 0.03 295)",
+          "oklch(45% 0.035 295)",
+          "oklch(60% 0.035 295)",
+          "oklch(80% 0.035 295)",
+          "oklch(86% 0.025 295)",
+          "oklch(92% 0.015 295)",
+          "oklch(97% 0.006 295)"
+        ]
+      },
+      "nacre-3": {
+        "role": "neutral",
+        "displayName": "Nacre Shade",
+        "tonalRamp": [
+          "oklch(18% 0.02 295)",
+          "oklch(30% 0.03 295)",
+          "oklch(45% 0.035 295)",
+          "oklch(55% 0.035 295)",
+          "oklch(68% 0.035 295)",
+          "oklch(80% 0.025 295)",
+          "oklch(90% 0.015 295)",
+          "oklch(97% 0.006 295)"
+        ]
+      },
+      "rust": {
+        "role": "secondary",
+        "displayName": "Tiger Rust",
+        "tonalRamp": [
+          "oklch(22% 0.05 45)",
+          "oklch(34% 0.09 45)",
+          "oklch(46% 0.12 45)",
+          "oklch(60% 0.14 45)",
+          "oklch(70% 0.12 45)",
+          "oklch(80% 0.08 45)",
+          "oklch(89% 0.045 45)",
+          "oklch(96% 0.015 45)"
+        ]
+      },
+      "wait": {
+        "role": "tertiary",
+        "displayName": "Waiting Amber",
+        "tonalRamp": [
+          "oklch(25% 0.05 70)",
+          "oklch(38% 0.08 70)",
+          "oklch(52% 0.11 70)",
+          "oklch(65% 0.13 70)",
+          "oklch(76% 0.13 70)",
+          "oklch(84% 0.09 70)",
+          "oklch(91% 0.05 70)",
+          "oklch(96% 0.02 70)"
+        ]
+      },
+      "work": {
+        "role": "tertiary",
+        "displayName": "Working Violet",
+        "tonalRamp": [
+          "oklch(22% 0.06 290)",
+          "oklch(34% 0.1 290)",
+          "oklch(46% 0.13 290)",
+          "oklch(58% 0.14 290)",
+          "oklch(67% 0.14 290)",
+          "oklch(78% 0.1 290)",
+          "oklch(88% 0.055 290)",
+          "oklch(96% 0.02 290)"
+        ]
+      },
+      "idle": {
+        "role": "tertiary",
+        "displayName": "Idle Green",
+        "tonalRamp": [
+          "oklch(22% 0.04 160)",
+          "oklch(34% 0.07 160)",
+          "oklch(48% 0.1 160)",
+          "oklch(62% 0.11 160)",
+          "oklch(75% 0.11 160)",
+          "oklch(84% 0.08 160)",
+          "oklch(91% 0.045 160)",
+          "oklch(96% 0.02 160)"
+        ]
+      },
+      "pearl-ground": {
+        "role": "neutral",
+        "displayName": "Pearl Lining",
+        "canonical": "linear-gradient(112deg, #f4e4ee 0%, #e9e4f6 38%, #e3eef0 70%, #ece4f3 100%)",
+        "tonalRamp": [
+          "oklch(25% 0.02 300)",
+          "oklch(40% 0.03 300)",
+          "oklch(55% 0.035 300)",
+          "oklch(70% 0.035 300)",
+          "oklch(82% 0.03 300)",
+          "oklch(88% 0.025 300)",
+          "oklch(92.5% 0.025 300)",
+          "oklch(97% 0.01 300)"
+        ]
+      },
+      "pearl-2": {
+        "role": "neutral",
+        "displayName": "Pearl Text",
+        "tonalRamp": [
+          "oklch(18% 0.02 265)",
+          "oklch(26% 0.03 265)",
+          "oklch(31% 0.035 265)",
+          "oklch(38% 0.035 265)",
+          "oklch(52% 0.03 265)",
+          "oklch(68% 0.02 265)",
+          "oklch(84% 0.012 265)",
+          "oklch(95% 0.005 265)"
+        ]
+      },
+      "white": {
+        "role": "neutral",
+        "displayName": "White",
+        "canonical": "#ffffff"
+      },
+      "app-band": {
+        "role": "neutral",
+        "displayName": "Sign Band",
+        "scope": "app",
+        "tonalRamp": [
+          "#0f1011",
+          "#111213",
+          "#1a1c1e",
+          "#232629",
+          "#2d3034",
+          "#383c41",
+          "#a0a3a7",
+          "#f4f4f1"
+        ]
+      },
+      "app-plat": {
+        "role": "neutral",
+        "displayName": "Platform",
+        "scope": "app",
+        "tonalRamp": [
+          "#0f1011",
+          "#111213",
+          "#1a1c1e",
+          "#232629",
+          "#2d3034",
+          "#383c41",
+          "#a0a3a7",
+          "#f4f4f1"
+        ]
+      },
+      "app-plat-2": {
+        "role": "neutral",
+        "displayName": "Platform 2",
+        "scope": "app",
+        "tonalRamp": [
+          "#0f1011",
+          "#111213",
+          "#1a1c1e",
+          "#232629",
+          "#2d3034",
+          "#383c41",
+          "#a0a3a7",
+          "#f4f4f1"
+        ]
+      },
+      "app-plat-3": {
+        "role": "neutral",
+        "displayName": "Platform 3",
+        "scope": "app",
+        "tonalRamp": [
+          "#0f1011",
+          "#111213",
+          "#1a1c1e",
+          "#232629",
+          "#2d3034",
+          "#383c41",
+          "#a0a3a7",
+          "#f4f4f1"
+        ]
+      },
+      "app-plat-4": {
+        "role": "neutral",
+        "displayName": "Platform 4",
+        "scope": "app",
+        "tonalRamp": [
+          "#0f1011",
+          "#111213",
+          "#1a1c1e",
+          "#232629",
+          "#2d3034",
+          "#383c41",
+          "#a0a3a7",
+          "#f4f4f1"
+        ]
+      },
+      "app-ground": {
+        "role": "neutral",
+        "displayName": "Ground",
+        "scope": "app",
+        "tonalRamp": [
+          "#0f1011",
+          "#111213",
+          "#1a1c1e",
+          "#232629",
+          "#2d3034",
+          "#383c41",
+          "#a0a3a7",
+          "#f4f4f1"
+        ]
+      },
+      "app-white": {
+        "role": "primary",
+        "displayName": "Signage White",
+        "scope": "app",
+        "tonalRamp": [
+          "#0f1011",
+          "#111213",
+          "#1a1c1e",
+          "#232629",
+          "#2d3034",
+          "#383c41",
+          "#a0a3a7",
+          "#f4f4f1"
+        ]
+      },
+      "app-grey": {
+        "role": "neutral",
+        "displayName": "Grey",
+        "scope": "app",
+        "tonalRamp": [
+          "#0f1011",
+          "#111213",
+          "#1a1c1e",
+          "#232629",
+          "#2d3034",
+          "#383c41",
+          "#a0a3a7",
+          "#f4f4f1"
+        ]
+      },
+      "app-grey-2": {
+        "role": "neutral",
+        "displayName": "Faint Grey",
+        "scope": "app",
+        "tonalRamp": [
+          "#0f1011",
+          "#111213",
+          "#1a1c1e",
+          "#232629",
+          "#2d3034",
+          "#383c41",
+          "#a0a3a7",
+          "#f4f4f1"
+        ]
+      },
+      "app-rule": {
+        "role": "neutral",
+        "displayName": "Rule",
+        "scope": "app",
+        "canonical": "rgba(244, 244, 241, 0.08)"
+      },
+      "app-rule-2": {
+        "role": "neutral",
+        "displayName": "Strong Rule",
+        "scope": "app",
+        "canonical": "rgba(244, 244, 241, 0.15)"
+      },
+      "app-accent": {
+        "role": "secondary",
+        "displayName": "Interaction Blue",
+        "scope": "app",
+        "tonalRamp": [
+          "oklch(15% 0.06 260)",
+          "oklch(25% 0.09 260)",
+          "oklch(35% 0.12 260)",
+          "oklch(48% 0.15 260)",
+          "oklch(60% 0.15 260)",
+          "oklch(72% 0.12 260)",
+          "oklch(84% 0.075 260)",
+          "oklch(95% 0.03 260)"
+        ],
+        "note": "User-adjustable; DEFAULT_ACCENT in src/lib/themes.ts. applyUiTheme sets --accent and nothing else."
+      },
+      "app-working": {
+        "role": "tertiary",
+        "displayName": "Working Violet",
+        "scope": "app",
+        "tonalRamp": [
+          "oklch(15% 0.056 290)",
+          "oklch(25% 0.084 290)",
+          "oklch(35% 0.112 290)",
+          "oklch(48% 0.14 290)",
+          "oklch(60% 0.14 290)",
+          "oklch(72% 0.112 290)",
+          "oklch(84% 0.07 290)",
+          "oklch(95% 0.028 290)"
+        ]
+      },
+      "app-waiting": {
+        "role": "tertiary",
+        "displayName": "Waiting Amber",
+        "scope": "app",
+        "tonalRamp": [
+          "oklch(15% 0.06 70)",
+          "oklch(25% 0.09 70)",
+          "oklch(35% 0.12 70)",
+          "oklch(48% 0.15 70)",
+          "oklch(60% 0.15 70)",
+          "oklch(72% 0.12 70)",
+          "oklch(84% 0.075 70)",
+          "oklch(95% 0.03 70)"
+        ]
+      },
+      "app-connected": {
+        "role": "tertiary",
+        "displayName": "Done Green",
+        "scope": "app",
+        "tonalRamp": [
+          "oklch(15% 0.052 150)",
+          "oklch(25% 0.078 150)",
+          "oklch(35% 0.104 150)",
+          "oklch(48% 0.13 150)",
+          "oklch(60% 0.13 150)",
+          "oklch(72% 0.104 150)",
+          "oklch(84% 0.065 150)",
+          "oklch(95% 0.026 150)"
+        ]
+      },
+      "app-connecting": {
+        "role": "tertiary",
+        "displayName": "Connecting Yellow",
+        "scope": "app",
+        "tonalRamp": [
+          "oklch(15% 0.056 95)",
+          "oklch(25% 0.084 95)",
+          "oklch(35% 0.112 95)",
+          "oklch(48% 0.14 95)",
+          "oklch(60% 0.14 95)",
+          "oklch(72% 0.112 95)",
+          "oklch(84% 0.07 95)",
+          "oklch(95% 0.028 95)"
+        ]
+      },
+      "app-error": {
+        "role": "tertiary",
+        "displayName": "Error Red",
+        "scope": "app",
+        "tonalRamp": [
+          "oklch(15% 0.076 28)",
+          "oklch(25% 0.114 28)",
+          "oklch(35% 0.152 28)",
+          "oklch(48% 0.19 28)",
+          "oklch(60% 0.19 28)",
+          "oklch(72% 0.152 28)",
+          "oklch(84% 0.095 28)",
+          "oklch(95% 0.038 28)"
+        ]
+      },
+      "app-error-text": {
+        "role": "tertiary",
+        "displayName": "Error Text",
+        "scope": "app",
+        "tonalRamp": [
+          "oklch(15% 0.056 28)",
+          "oklch(25% 0.084 28)",
+          "oklch(35% 0.112 28)",
+          "oklch(48% 0.14 28)",
+          "oklch(60% 0.14 28)",
+          "oklch(72% 0.112 28)",
+          "oklch(84% 0.07 28)",
+          "oklch(95% 0.028 28)"
+        ]
+      },
+      "app-disconnected": {
+        "role": "neutral",
+        "displayName": "Disconnected Grey",
+        "scope": "app",
+        "tonalRamp": [
+          "#0f1011",
+          "#111213",
+          "#1a1c1e",
+          "#232629",
+          "#2d3034",
+          "#383c41",
+          "#a0a3a7",
+          "#f4f4f1"
+        ]
+      },
+      "app-live": {
+        "role": "tertiary",
+        "displayName": "Live Lamp",
+        "scope": "app",
+        "tonalRamp": [
+          "#0f1011",
+          "#111213",
+          "#1a1c1e",
+          "#232629",
+          "#2d3034",
+          "#383c41",
+          "#a0a3a7",
+          "#f4f4f1"
+        ]
+      },
+      "app-line-blue": {
+        "role": "tertiary",
+        "displayName": "Line Blue",
+        "scope": "app",
+        "tonalRamp": [
+          "oklch(15% 0.044 240)",
+          "oklch(25% 0.066 240)",
+          "oklch(35% 0.088 240)",
+          "oklch(48% 0.11 240)",
+          "oklch(60% 0.11 240)",
+          "oklch(72% 0.088 240)",
+          "oklch(84% 0.055 240)",
+          "oklch(95% 0.022 240)"
+        ]
+      },
+      "app-line-mint": {
+        "role": "tertiary",
+        "displayName": "Line Mint",
+        "scope": "app",
+        "tonalRamp": [
+          "oklch(15% 0.036 170)",
+          "oklch(25% 0.054 170)",
+          "oklch(35% 0.072 170)",
+          "oklch(48% 0.09 170)",
+          "oklch(60% 0.09 170)",
+          "oklch(72% 0.072 170)",
+          "oklch(84% 0.045 170)",
+          "oklch(95% 0.018 170)"
+        ]
+      },
+      "app-line-amber": {
+        "role": "tertiary",
+        "displayName": "Line Amber",
+        "scope": "app",
+        "tonalRamp": [
+          "oklch(15% 0.044 70)",
+          "oklch(25% 0.066 70)",
+          "oklch(35% 0.088 70)",
+          "oklch(48% 0.11 70)",
+          "oklch(60% 0.11 70)",
+          "oklch(72% 0.088 70)",
+          "oklch(84% 0.055 70)",
+          "oklch(95% 0.022 70)"
+        ]
+      },
+      "app-line-rose": {
+        "role": "tertiary",
+        "displayName": "Line Rose",
+        "scope": "app",
+        "tonalRamp": [
+          "oklch(15% 0.04 350)",
+          "oklch(25% 0.06 350)",
+          "oklch(35% 0.08 350)",
+          "oklch(48% 0.1 350)",
+          "oklch(60% 0.1 350)",
+          "oklch(72% 0.08 350)",
+          "oklch(84% 0.05 350)",
+          "oklch(95% 0.02 350)"
+        ]
+      },
+      "app-line-periwinkle": {
+        "role": "tertiary",
+        "displayName": "Line Periwinkle",
+        "scope": "app",
+        "tonalRamp": [
+          "oklch(15% 0.04 280)",
+          "oklch(25% 0.06 280)",
+          "oklch(35% 0.08 280)",
+          "oklch(48% 0.1 280)",
+          "oklch(60% 0.1 280)",
+          "oklch(72% 0.08 280)",
+          "oklch(84% 0.05 280)",
+          "oklch(95% 0.02 280)"
+        ]
+      }
     },
     "typographyMeta": {
-      "display": { "displayName": "Display", "purpose": "The hero headline only; balanced wrap, FLAR 60." },
-      "headline": { "displayName": "Headline", "purpose": "Section headings; the closing download heading enlarges to clamp(2.4rem, 4.6vw, 4rem)." },
-      "title": { "displayName": "Title", "purpose": "Sub-heads inside a section and the privacy tenets." },
-      "lede": { "displayName": "Lede", "purpose": "The hero paragraph, max 34em; section intros use 1.12rem." },
-      "body": { "displayName": "Body", "purpose": "All reading text in Nacre Mist, max 64ch; bold lifts to Nacre at 600." },
-      "label": { "displayName": "Label", "purpose": "Specimen-label notes, legend notes, sources line; captions at 0.9rem." },
-      "code": { "displayName": "Code", "purpose": "Inline code and paths only, on Raised Ink." }
+      "display": {
+        "displayName": "Display",
+        "purpose": "The hero headline only; balanced wrap, FLAR 60."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Section headings; the closing download heading enlarges to clamp(2.4rem, 4.6vw, 4rem)."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Sub-heads inside a section and the privacy tenets."
+      },
+      "lede": {
+        "displayName": "Lede",
+        "purpose": "The hero paragraph, max 34em; section intros use 1.12rem."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "All reading text in Nacre Mist, max 64ch; bold lifts to Nacre at 600."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Specimen-label notes, legend notes, sources line; captions at 0.9rem."
+      },
+      "code": {
+        "displayName": "Code",
+        "purpose": "Inline code and paths only, on Raised Ink."
+      },
+      "app-sign": {
+        "displayName": "App Sign",
+        "purpose": "The panel head's name of the list, on the band.",
+        "scope": "app"
+      },
+      "app-page-heading": {
+        "displayName": "App Page Heading",
+        "purpose": "The Settings page title.",
+        "scope": "app"
+      },
+      "app-dialog-heading": {
+        "displayName": "App Dialog Heading",
+        "purpose": "A dialog's or side panel's title, on its band.",
+        "scope": "app"
+      },
+      "app-wordmark": {
+        "displayName": "App Wordmark",
+        "purpose": "\"Kelyfos\" on the title bar; not a click target.",
+        "scope": "app"
+      },
+      "app-group-heading": {
+        "displayName": "App Group Heading",
+        "purpose": "A settings group's name above its box.",
+        "scope": "app"
+      },
+      "app-bullet": {
+        "displayName": "App Bullet",
+        "purpose": "The black letter on a line bullet (13px on the folded rail).",
+        "scope": "app"
+      },
+      "app-station-time": {
+        "displayName": "App Station Time",
+        "purpose": "How long an agent has been in its state, on the agents line; tabular.",
+        "scope": "app"
+      },
+      "app-body": {
+        "displayName": "App Body",
+        "purpose": "Rows, fields, menus; row names 13.5px, second lines 11.5px in Grey.",
+        "scope": "app"
+      },
+      "app-control-label": {
+        "displayName": "App Control Label",
+        "purpose": "Buttons and tabs; 12.5px on small buttons and segments.",
+        "scope": "app"
+      },
+      "app-list-label": {
+        "displayName": "App List Label",
+        "purpose": "Sentence-case section titles in the panel, menu and select group headings, in Grey.",
+        "scope": "app"
+      },
+      "app-hint": {
+        "displayName": "App Hint",
+        "purpose": "What a setting does, up to 64ch, in Grey.",
+        "scope": "app"
+      },
+      "app-code": {
+        "displayName": "App Code",
+        "purpose": "Commands, paths and branches; inline code 11.5px on Platform 3.",
+        "scope": "app"
+      }
     },
     "shadows": [
-      { "name": "specimen-frame", "value": "0 28px 60px -28px rgba(0, 0, 0, 0.75), 0 3px 10px rgba(0, 0, 0, 0.3)", "purpose": "Screenshots and app illustrations only; sets the frame into the ink, never a glow." }
+      {
+        "name": "specimen-frame",
+        "value": "0 28px 60px -28px rgba(0, 0, 0, 0.75), 0 3px 10px rgba(0, 0, 0, 0.3)",
+        "purpose": "Screenshots and app illustrations only; sets the frame into the ink, never a glow."
+      },
+      {
+        "name": "app-float",
+        "value": "0 16px 40px -8px rgba(0, 0, 0, 0.65), 0 2px 6px rgba(0, 0, 0, 0.3)",
+        "purpose": "App: context menus and select lists.",
+        "scope": "app"
+      },
+      {
+        "name": "app-lifted-plate",
+        "value": "0 28px 70px -16px rgba(0, 0, 0, 0.75), 0 2px 10px rgba(0, 0, 0, 0.35)",
+        "purpose": "App: dialogs and quick search.",
+        "scope": "app"
+      },
+      {
+        "name": "app-tooltip",
+        "value": "0 8px 24px -4px rgba(0, 0, 0, 0.55)",
+        "purpose": "App: the inverted white tooltip plate.",
+        "scope": "app"
+      },
+      {
+        "name": "app-state-halo",
+        "value": "0 0 0 3px color-mix(in srgb, <state colour> 18-26%, transparent)",
+        "purpose": "App: the ring around a status dot; a station is haloed in Platform instead so the line breaks around it.",
+        "scope": "app"
+      }
     ],
     "motion": [
-      { "name": "ease", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "Every transition and the one-time shell growth." },
-      { "name": "shell-draw", "value": "whorl 1.3s; septa 0.7s each, 80ms + i * 34ms; lip 0.7s at 0.8s; chambers rise 1s at 0.2s; labels rise 0.8s at 0.9s", "purpose": "The plate grows once from its centre on load; skipped under prefers-reduced-motion." },
-      { "name": "state", "value": "0.2s to 0.3s colour and opacity", "purpose": "Button, label, chamber and leader hover/focus states." },
-      { "name": "logo-fill", "value": "fill-opacity 0.4s per chamber", "purpose": "The header mark's chambers fill innermost first as the page is read." }
+      {
+        "name": "ease",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Every transition and the one-time shell growth."
+      },
+      {
+        "name": "shell-draw",
+        "value": "whorl 1.3s; septa 0.7s each, 80ms + i * 34ms; lip 0.7s at 0.8s; chambers rise 1s at 0.2s; labels rise 0.8s at 0.9s",
+        "purpose": "The plate grows once from its centre on load; skipped under prefers-reduced-motion."
+      },
+      {
+        "name": "state",
+        "value": "0.2s to 0.3s colour and opacity",
+        "purpose": "Button, label, chamber and leader hover/focus states."
+      },
+      {
+        "name": "logo-fill",
+        "value": "fill-opacity 0.4s per chamber",
+        "purpose": "The header mark's chambers fill innermost first as the page is read."
+      },
+      {
+        "name": "app-ease",
+        "value": "cubic-bezier(0.2, 0, 0, 1)",
+        "purpose": "App: colour, background and border state changes.",
+        "scope": "app"
+      },
+      {
+        "name": "app-ease-out",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "App: things arriving or travelling: entrances, the rail disc, the panel fold, the switch knob.",
+        "scope": "app"
+      },
+      {
+        "name": "app-dur-1",
+        "value": "120ms",
+        "purpose": "App: hover and press colour changes, tooltip fade.",
+        "scope": "app"
+      },
+      {
+        "name": "app-dur-2",
+        "value": "180ms",
+        "purpose": "App: switch, chevron turn, menu and select entrance, scrim fade.",
+        "scope": "app"
+      },
+      {
+        "name": "app-dur-3",
+        "value": "260ms",
+        "purpose": "App: rail disc travel, panel fold, view-in, dialog-in, side panel.",
+        "scope": "app"
+      },
+      {
+        "name": "app-view-in",
+        "value": "opacity 0 + translateY(6px) -> rest, 260ms ease-out",
+        "purpose": "App: a list arriving in the panel, the Settings page, folded rail bullets.",
+        "scope": "app"
+      },
+      {
+        "name": "app-pop-in",
+        "value": "opacity 0 + scale(0.97) -> rest, 180ms ease-out, origin top left",
+        "purpose": "App: context menus.",
+        "scope": "app"
+      },
+      {
+        "name": "app-dialog-in",
+        "value": "opacity 0 + translateY(8px) scale(0.985) -> rest, 260ms ease-out",
+        "purpose": "App: dialogs and quick search; the side panel slides 24px from the right instead.",
+        "scope": "app"
+      },
+      {
+        "name": "app-rail-disc",
+        "value": "transform translateY, 260ms ease-out",
+        "purpose": "App: the one white disc travels to the current rail item.",
+        "scope": "app"
+      },
+      {
+        "name": "app-dot-blink",
+        "value": "opacity 0.5 <-> 1, 1.1s ease-in-out infinite",
+        "purpose": "App: every blinking state (working, waiting, done unseen, unseen error, connecting) at one cadence; colour carries meaning, rhythm does not.",
+        "scope": "app"
+      },
+      {
+        "name": "app-station-ripple",
+        "value": "ring scale 1 -> 2, opacity 1 -> 0, 900ms ease-out, twice",
+        "purpose": "App: a waiting station announces its arrival without a blink that never stops.",
+        "scope": "app"
+      },
+      {
+        "name": "app-reduced-motion",
+        "value": "prefers-reduced-motion: reduce -> animations and transitions 0.01ms, one iteration",
+        "purpose": "App: everything arrives at once; status dots stop blinking and hold their ring so states stay distinguishable.",
+        "scope": "app"
+      }
     ],
     "breakpoints": [
-      { "name": "hero-stack", "value": "1080px" },
-      { "name": "split-stack", "value": "900px" },
-      { "name": "plate-legend", "value": "700px" },
-      { "name": "narrow", "value": "420px" }
+      {
+        "name": "hero-stack",
+        "value": "1080px"
+      },
+      {
+        "name": "split-stack",
+        "value": "900px"
+      },
+      {
+        "name": "plate-legend",
+        "value": "700px"
+      },
+      {
+        "name": "narrow",
+        "value": "420px"
+      }
     ]
   },
   "components": [
@@ -53,7 +789,8 @@
       "refersTo": "button-primary",
       "description": "The download action: a nacre pill, the brightest thing on the ink.",
       "html": "<a class=\"ds-btn ds-btn-primary\" href=\"#\"><svg viewBox=\"0 0 18 18\" aria-hidden=\"true\"><path d=\"M9 2.5v9m0 0L5.25 7.75M9 11.5l3.75-3.75M3 15h12\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>Download for Windows</a>",
-      "css": ".ds-btn { display: inline-flex; align-items: center; gap: 10px; padding: 14px 24px; border-radius: 999px; font: 620 1rem/1.2 Commissioner, system-ui, 'Segoe UI', sans-serif; text-decoration: none; white-space: nowrap; color: #ece7f4; border: 1.5px solid rgba(236, 231, 244, 0.26); background: transparent; transition: background-color 0.2s, border-color 0.2s, color 0.2s, transform 0.2s cubic-bezier(0.16, 1, 0.3, 1); } .ds-btn svg { width: 18px; height: 18px; flex: none; } .ds-btn-primary { background: #ece7f4; border-color: #ece7f4; color: #0e1f2e; } .ds-btn-primary:hover { background: #fff; border-color: #fff; } .ds-btn:active { transform: translateY(1px); } .ds-btn:focus-visible { outline: 2px solid #ece7f4; outline-offset: 3px; }"
+      "css": ".ds-btn { display: inline-flex; align-items: center; gap: 10px; padding: 14px 24px; border-radius: 999px; font: 620 1rem/1.2 Commissioner, system-ui, 'Segoe UI', sans-serif; text-decoration: none; white-space: nowrap; color: #ece7f4; border: 1.5px solid rgba(236, 231, 244, 0.26); background: transparent; transition: background-color 0.2s, border-color 0.2s, color 0.2s, transform 0.2s cubic-bezier(0.16, 1, 0.3, 1); } .ds-btn svg { width: 18px; height: 18px; flex: none; } .ds-btn-primary { background: #ece7f4; border-color: #ece7f4; color: #0e1f2e; } .ds-btn-primary:hover { background: #fff; border-color: #fff; } .ds-btn:active { transform: translateY(1px); } .ds-btn:focus-visible { outline: 2px solid #ece7f4; outline-offset: 3px; }",
+      "scope": "site"
     },
     {
       "name": "Ghost Button",
@@ -61,7 +798,8 @@
       "refersTo": "button-ghost",
       "description": "Secondary actions (source, roadmap): a hairline pill on ink.",
       "html": "<a class=\"ds-btn-ghost\" href=\"#\"><svg viewBox=\"0 0 18 18\" aria-hidden=\"true\"><path d=\"M6.5 5 2.75 9l3.75 4m5-8 3.75 4-3.75 4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>Source on GitHub</a>",
-      "css": ".ds-btn-ghost { display: inline-flex; align-items: center; gap: 10px; padding: 14px 24px; border-radius: 999px; font: 620 1rem/1.2 Commissioner, system-ui, 'Segoe UI', sans-serif; text-decoration: none; color: #ece7f4; border: 1.5px solid rgba(236, 231, 244, 0.26); background: transparent; transition: border-color 0.2s, transform 0.2s cubic-bezier(0.16, 1, 0.3, 1); } .ds-btn-ghost svg { width: 18px; height: 18px; } .ds-btn-ghost:hover { border-color: #c3bdd6; } .ds-btn-ghost:active { transform: translateY(1px); } .ds-btn-ghost:focus-visible { outline: 2px solid #ece7f4; outline-offset: 3px; }"
+      "css": ".ds-btn-ghost { display: inline-flex; align-items: center; gap: 10px; padding: 14px 24px; border-radius: 999px; font: 620 1rem/1.2 Commissioner, system-ui, 'Segoe UI', sans-serif; text-decoration: none; color: #ece7f4; border: 1.5px solid rgba(236, 231, 244, 0.26); background: transparent; transition: border-color 0.2s, transform 0.2s cubic-bezier(0.16, 1, 0.3, 1); } .ds-btn-ghost svg { width: 18px; height: 18px; } .ds-btn-ghost:hover { border-color: #c3bdd6; } .ds-btn-ghost:active { transform: translateY(1px); } .ds-btn-ghost:focus-visible { outline: 2px solid #ece7f4; outline-offset: 3px; }",
+      "scope": "site"
     },
     {
       "name": "Header Navigation",
@@ -69,7 +807,8 @@
       "refersTo": "nav-link",
       "description": "Sticky 72px bar on plain ink: brand, quiet links, small download pill.",
       "html": "<header class=\"ds-top\"><a class=\"ds-brand\" href=\"#\"><svg viewBox=\"0 0 34 34\" aria-hidden=\"true\"><circle cx=\"17\" cy=\"17\" r=\"14\" fill=\"#12293c\"/><path d=\"M17 17 Q22 12 26 18 Q26 27 17 29 Q7 28 6 18 Q7 7 18 5\" fill=\"none\" stroke=\"#ece7f4\" stroke-width=\"1.2\" stroke-linecap=\"round\"/><path d=\"M24 6 L22 10 M28 11 L25 13\" stroke=\"#c4622f\" stroke-width=\"1.6\" stroke-linecap=\"round\"/></svg><span>Kelyfos</span></a><nav><a href=\"#\">Spaces</a><a href=\"#\">Hosts</a><a href=\"#\">Files</a><a href=\"#\">Compare</a></nav><a class=\"ds-nav-dl\" href=\"#\">Download</a></header>",
-      "css": ".ds-top { display: flex; align-items: center; gap: 28px; height: 72px; padding: 0 24px; background: #0e1f2e; border-bottom: 1px solid rgba(236, 231, 244, 0.12); font-family: Commissioner, system-ui, 'Segoe UI', sans-serif; } .ds-brand { display: inline-flex; align-items: center; gap: 12px; color: #ece7f4; text-decoration: none; font-weight: 620; font-size: 1.25rem; letter-spacing: -0.01em; } .ds-brand svg { width: 34px; height: 34px; } .ds-top nav { display: flex; gap: 26px; margin-left: auto; } .ds-top nav a { color: #c3bdd6; text-decoration: none; font-size: 0.95rem; font-weight: 500; transition: color 0.2s; } .ds-top nav a:hover { color: #ece7f4; } .ds-top a:focus-visible { outline: 2px solid #ece7f4; outline-offset: 3px; border-radius: 6px; } .ds-nav-dl { padding: 9px 16px; border-radius: 999px; background: #ece7f4; color: #0e1f2e; font-weight: 620; font-size: 0.92rem; text-decoration: none; } .ds-nav-dl:hover { background: #fff; }"
+      "css": ".ds-top { display: flex; align-items: center; gap: 28px; height: 72px; padding: 0 24px; background: #0e1f2e; border-bottom: 1px solid rgba(236, 231, 244, 0.12); font-family: Commissioner, system-ui, 'Segoe UI', sans-serif; } .ds-brand { display: inline-flex; align-items: center; gap: 12px; color: #ece7f4; text-decoration: none; font-weight: 620; font-size: 1.25rem; letter-spacing: -0.01em; } .ds-brand svg { width: 34px; height: 34px; } .ds-top nav { display: flex; gap: 26px; margin-left: auto; } .ds-top nav a { color: #c3bdd6; text-decoration: none; font-size: 0.95rem; font-weight: 500; transition: color 0.2s; } .ds-top nav a:hover { color: #ece7f4; } .ds-top a:focus-visible { outline: 2px solid #ece7f4; outline-offset: 3px; border-radius: 6px; } .ds-nav-dl { padding: 9px 16px; border-radius: 999px; background: #ece7f4; color: #0e1f2e; font-weight: 620; font-size: 0.92rem; text-decoration: none; } .ds-nav-dl:hover { background: #fff; }",
+      "scope": "site"
     },
     {
       "name": "Specimen Label",
@@ -77,7 +816,8 @@
       "refersTo": "specimen-label",
       "description": "Names a chamber of the plate on clear ink, joined to it by a hairline leader; lights with its chamber.",
       "html": "<div class=\"ds-spec\"><svg class=\"ds-spec-leader\" viewBox=\"0 0 120 40\" aria-hidden=\"true\"><circle cx=\"110\" cy=\"4\" r=\"2.2\" fill=\"#ece7f4\"/><path d=\"M110 4 L12 32 L12 40\" fill=\"none\" stroke=\"#9a95b0\" stroke-width=\"0.8\"/></svg><a class=\"ds-spec-label\" href=\"#\"><span class=\"ds-spec-name\">Agents <span class=\"ds-dots\"><i style=\"background:#e6a04a\"></i><i style=\"background:#9b86f0\"></i><i style=\"background:#6cc59a\"></i></span></span><span class=\"ds-spec-note\">waiting, working, idle</span></a></div>",
-      "css": ".ds-spec { width: 220px; background: #0e1f2e; padding: 8px; font-family: Commissioner, system-ui, 'Segoe UI', sans-serif; } .ds-spec-leader { width: 120px; height: 40px; } .ds-spec-label { display: grid; gap: 1px; padding: 6px 10px 8px; border-radius: 10px; background: #0e1f2e; text-decoration: none; transition: background-color 0.25s; } .ds-spec-label:hover, .ds-spec-label:focus-visible { background: #183449; } .ds-spec-label:focus-visible { outline: 2px solid #ece7f4; outline-offset: 3px; } .ds-spec-name { display: inline-flex; align-items: center; gap: 10px; font-weight: 620; font-size: 1.06rem; color: #ece7f4; } .ds-spec-note { font-size: 0.875rem; color: #c3bdd6; } .ds-dots { display: inline-flex; gap: 5px; } .ds-dots i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }"
+      "css": ".ds-spec { width: 220px; background: #0e1f2e; padding: 8px; font-family: Commissioner, system-ui, 'Segoe UI', sans-serif; } .ds-spec-leader { width: 120px; height: 40px; } .ds-spec-label { display: grid; gap: 1px; padding: 6px 10px 8px; border-radius: 10px; background: #0e1f2e; text-decoration: none; transition: background-color 0.25s; } .ds-spec-label:hover, .ds-spec-label:focus-visible { background: #183449; } .ds-spec-label:focus-visible { outline: 2px solid #ece7f4; outline-offset: 3px; } .ds-spec-name { display: inline-flex; align-items: center; gap: 10px; font-weight: 620; font-size: 1.06rem; color: #ece7f4; } .ds-spec-note { font-size: 0.875rem; color: #c3bdd6; } .ds-dots { display: inline-flex; gap: 5px; } .ds-dots i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }",
+      "scope": "site"
     },
     {
       "name": "Status List",
@@ -85,7 +825,8 @@
       "refersTo": "status-dots",
       "description": "The app's three agent states, each an 8px dot beside its name.",
       "html": "<ul class=\"ds-status\"><li><i style=\"background:#e6a04a\"></i><span><b>Waiting for you</b>: a question or a permission prompt.</span></li><li><i style=\"background:#9b86f0\"></i><span><b>Working</b>: busy, so you can leave it be.</span></li><li><i style=\"background:#6cc59a\"></i><span><b>Idle</b>: done, with the result in its tab.</span></li></ul>",
-      "css": ".ds-status { display: grid; gap: 12px; margin: 0; padding: 16px; list-style: none; background: #0e1f2e; font: 400 17px/1.6 Commissioner, system-ui, 'Segoe UI', sans-serif; } .ds-status li { display: grid; grid-template-columns: 8px 1fr; gap: 14px; align-items: baseline; color: #c3bdd6; } .ds-status i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; transform: translateY(-1px); } .ds-status b { color: #ece7f4; font-weight: 600; }"
+      "css": ".ds-status { display: grid; gap: 12px; margin: 0; padding: 16px; list-style: none; background: #0e1f2e; font: 400 17px/1.6 Commissioner, system-ui, 'Segoe UI', sans-serif; } .ds-status li { display: grid; grid-template-columns: 8px 1fr; gap: 14px; align-items: baseline; color: #c3bdd6; } .ds-status i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; transform: translateY(-1px); } .ds-status b { color: #ece7f4; font-weight: 600; }",
+      "scope": "site"
     },
     {
       "name": "Tick List",
@@ -93,7 +834,8 @@
       "refersTo": "tick-list",
       "description": "Feature facts with a small rust bullet, the shell's stripe in miniature.",
       "html": "<ul class=\"ds-ticks\"><li>Jump hosts, and local, remote and SOCKS port forwarding.</li><li>Import hosts from <code>~/.ssh/config</code>, from PuTTY, or from a CSV export.</li><li>A <b>Changes</b> panel shows git status and diffs.</li></ul>",
-      "css": ".ds-ticks { margin: 0; padding: 16px; list-style: none; display: grid; gap: 12px; background: #0e1f2e; font: 400 17px/1.6 Commissioner, system-ui, 'Segoe UI', sans-serif; } .ds-ticks li { position: relative; padding-left: 24px; color: #c3bdd6; } .ds-ticks li::before { content: ''; position: absolute; left: 3px; top: 0.66em; width: 7px; height: 7px; border-radius: 50%; background: #c4622f; } .ds-ticks b { color: #ece7f4; font-weight: 600; } .ds-ticks code { font-family: ui-monospace, 'Cascadia Mono', 'SF Mono', Consolas, monospace; font-size: 0.86em; color: #ece7f4; background: #183449; padding: 0.1em 0.4em; border-radius: 5px; }"
+      "css": ".ds-ticks { margin: 0; padding: 16px; list-style: none; display: grid; gap: 12px; background: #0e1f2e; font: 400 17px/1.6 Commissioner, system-ui, 'Segoe UI', sans-serif; } .ds-ticks li { position: relative; padding-left: 24px; color: #c3bdd6; } .ds-ticks li::before { content: ''; position: absolute; left: 3px; top: 0.66em; width: 7px; height: 7px; border-radius: 50%; background: #c4622f; } .ds-ticks b { color: #ece7f4; font-weight: 600; } .ds-ticks code { font-family: ui-monospace, 'Cascadia Mono', 'SF Mono', Consolas, monospace; font-size: 0.86em; color: #ece7f4; background: #183449; padding: 0.1em 0.4em; border-radius: 5px; }",
+      "scope": "site"
     },
     {
       "name": "Media Frame",
@@ -101,7 +843,8 @@
       "refersTo": "media-frame",
       "description": "A real screenshot set into the ink as a specimen, with a plain caption.",
       "html": "<figure class=\"ds-shot\"><div class=\"ds-shot-frame\"><div class=\"ds-shot-img\"></div></div><figcaption>Spaces mode, with made-up projects.</figcaption></figure>",
-      "css": ".ds-shot { margin: 0; padding: 24px; background: #0e1f2e; font-family: Commissioner, system-ui, 'Segoe UI', sans-serif; } .ds-shot-frame { border-radius: 12px; border: 1px solid rgba(236, 231, 244, 0.26); background: #12293c; overflow: hidden; box-shadow: 0 28px 60px -28px rgba(0, 0, 0, 0.75), 0 3px 10px rgba(0, 0, 0, 0.3); } .ds-shot-img { aspect-ratio: 1440 / 860; background: linear-gradient(90deg, #12293c 0 18%, #0e1f2e 18%); } .ds-shot figcaption { margin-top: 14px; color: #9a95b0; font-size: 0.9rem; }"
+      "css": ".ds-shot { margin: 0; padding: 24px; background: #0e1f2e; font-family: Commissioner, system-ui, 'Segoe UI', sans-serif; } .ds-shot-frame { border-radius: 12px; border: 1px solid rgba(236, 231, 244, 0.26); background: #12293c; overflow: hidden; box-shadow: 0 28px 60px -28px rgba(0, 0, 0, 0.75), 0 3px 10px rgba(0, 0, 0, 0.3); } .ds-shot-img { aspect-ratio: 1440 / 860; background: linear-gradient(90deg, #12293c 0 18%, #0e1f2e 18%); } .ds-shot figcaption { margin-top: 14px; color: #9a95b0; font-size: 0.9rem; }",
+      "scope": "site"
     },
     {
       "name": "Septum Section Divider",
@@ -109,7 +852,8 @@
       "refersTo": "septum",
       "description": "The curved hairline wall that opens a section, fading at both ends.",
       "html": "<section class=\"ds-septum\"><h2>Files on both sides, folders both ways</h2></section>",
-      "css": ".ds-septum { position: relative; padding: 72px 32px 32px; background: #0e1f2e; color: #ece7f4; font-family: Commissioner, system-ui, 'Segoe UI', sans-serif; } .ds-septum::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 90px; pointer-events: none; border-top: 1px solid rgba(236, 231, 244, 0.26); border-radius: 50% 50% 0 0 / 100% 100% 0 0; -webkit-mask: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent); mask: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent); } .ds-septum h2 { margin: 0; font-size: 2.4rem; line-height: 1.06; letter-spacing: -0.025em; font-weight: 630; font-variation-settings: 'FLAR' 60, 'VOLM' 0; }"
+      "css": ".ds-septum { position: relative; padding: 72px 32px 32px; background: #0e1f2e; color: #ece7f4; font-family: Commissioner, system-ui, 'Segoe UI', sans-serif; } .ds-septum::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 90px; pointer-events: none; border-top: 1px solid rgba(236, 231, 244, 0.26); border-radius: 50% 50% 0 0 / 100% 100% 0 0; -webkit-mask: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent); mask: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent); } .ds-septum h2 { margin: 0; font-size: 2.4rem; line-height: 1.06; letter-spacing: -0.025em; font-weight: 630; font-variation-settings: 'FLAR' 60, 'VOLM' 0; }",
+      "scope": "site"
     },
     {
       "name": "Pearl Section",
@@ -117,7 +861,89 @@
       "refersTo": "pearl-ground",
       "description": "The one section where the page turns inside out: pearl lining with growth lines, ink text.",
       "html": "<section class=\"ds-pearl\"><h2>Nothing leaves the shell</h2><div class=\"ds-tenet\"><h3>Nothing to sign up for</h3><p>No server of its own, so no account and no telemetry.</p></div></section>",
-      "css": ".ds-pearl { padding: 48px 32px; color: #0e1f2e; font: 400 17px/1.6 Commissioner, system-ui, 'Segoe UI', sans-serif; background: repeating-radial-gradient(circle at -12% 135%, rgba(14, 31, 46, 0) 0 17px, rgba(14, 31, 46, 0.045) 17px 18px), linear-gradient(112deg, #f4e4ee 0%, #e9e4f6 38%, #e3eef0 70%, #ece4f3 100%); } .ds-pearl h2 { margin: 0 0 28px; max-width: 16ch; font-size: 2.4rem; line-height: 1.06; letter-spacing: -0.025em; font-weight: 630; font-variation-settings: 'FLAR' 60, 'VOLM' 0; } .ds-tenet { max-width: 320px; padding-top: 22px; border-top: 1.5px solid rgba(14, 31, 46, 0.22); } .ds-tenet h3 { margin: 0 0 8px; font-size: 1.2rem; font-weight: 620; letter-spacing: -0.01em; } .ds-tenet p { margin: 0; color: #39445a; }"
+      "css": ".ds-pearl { padding: 48px 32px; color: #0e1f2e; font: 400 17px/1.6 Commissioner, system-ui, 'Segoe UI', sans-serif; background: repeating-radial-gradient(circle at -12% 135%, rgba(14, 31, 46, 0) 0 17px, rgba(14, 31, 46, 0.045) 17px 18px), linear-gradient(112deg, #f4e4ee 0%, #e9e4f6 38%, #e3eef0 70%, #ece4f3 100%); } .ds-pearl h2 { margin: 0 0 28px; max-width: 16ch; font-size: 2.4rem; line-height: 1.06; letter-spacing: -0.025em; font-weight: 630; font-variation-settings: 'FLAR' 60, 'VOLM' 0; } .ds-tenet { max-width: 320px; padding-top: 22px; border-top: 1.5px solid rgba(14, 31, 46, 0.22); } .ds-tenet h3 { margin: 0 0 8px; font-size: 1.2rem; font-weight: 620; letter-spacing: -0.01em; } .ds-tenet p { margin: 0; color: #39445a; }",
+      "scope": "site"
+    },
+    {
+      "name": "App: Primary Sign Plate",
+      "kind": "button",
+      "refersTo": "app-button-primary",
+      "description": "The primary action: white plate, black lettering, at most one per view, beside default and danger buttons.",
+      "html": "<div class=\"ds-app-row\"><button class=\"ds-app-btn\">Cancel</button><button class=\"ds-app-btn ds-app-danger\">Delete host</button><button class=\"ds-app-btn ds-app-primary\">Save</button></div>",
+      "css": ":host { --band: #111213; --plat: #1a1c1e; --plat-2: #232629; --plat-3: #2d3034; --plat-4: #383c41; --ground: #0f1011; --white: #f4f4f1; --grey: #a0a3a7; --grey-2: #8a8e93; --rule: rgba(244,244,241,0.08); --rule-2: rgba(244,244,241,0.15); --accent: #4a86e8; } .ds-app-row { display: flex; gap: 8px; padding: 16px; background: var(--plat); } .ds-app-btn { display: inline-flex; align-items: center; height: 34px; padding: 0 14px; border: 1px solid transparent; border-radius: 7px; background: var(--plat-3); color: var(--white); font: 600 13px 'Segoe UI Variable Text', 'Segoe UI', sans-serif; cursor: pointer; transition: background 120ms cubic-bezier(0.2,0,0,1), color 120ms, border-color 120ms, transform 80ms; } .ds-app-btn:hover { background: var(--plat-4); } .ds-app-btn:active { transform: translateY(1px); } .ds-app-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; } .ds-app-primary { background: var(--white); color: var(--band); } .ds-app-primary:hover { background: #fff; } .ds-app-danger { background: transparent; border-color: rgba(238,75,59,0.55); color: #ff8a7d; } .ds-app-danger:hover { background: #ee4b3b; border-color: #ee4b3b; color: #fff; }",
+      "scope": "app"
+    },
+    {
+      "name": "App: Field and Select",
+      "kind": "input",
+      "refersTo": "app-field",
+      "description": "Every field is the same 34px plate; the accent only while focused.",
+      "html": "<div class=\"ds-app-fields\"><input class=\"ds-app-input\" placeholder=\"user@host\"><button class=\"ds-app-select\"><span>Consolas</span><svg width=\"10\" height=\"6\" viewBox=\"0 0 10 6\"><path d=\"M1 1l4 4 4-4\" fill=\"none\" stroke=\"#a0a3a7\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></button></div>",
+      "css": ":host { --band: #111213; --plat: #1a1c1e; --plat-2: #232629; --plat-3: #2d3034; --plat-4: #383c41; --ground: #0f1011; --white: #f4f4f1; --grey: #a0a3a7; --grey-2: #8a8e93; --rule: rgba(244,244,241,0.08); --rule-2: rgba(244,244,241,0.15); --accent: #4a86e8; } .ds-app-fields { display: grid; gap: 10px; padding: 16px; background: var(--plat); } .ds-app-input, .ds-app-select { height: 34px; padding: 0 10px; background: var(--plat-2); border: 1px solid var(--rule); border-radius: 7px; color: var(--white); font: 13px 'Segoe UI Variable Text', 'Segoe UI', sans-serif; outline: none; transition: border-color 120ms, box-shadow 120ms; } .ds-app-input::placeholder { color: var(--grey-2); } .ds-app-select { display: flex; align-items: center; justify-content: space-between; text-align: left; cursor: pointer; } .ds-app-input:hover, .ds-app-select:hover { border-color: var(--rule-2); } .ds-app-input:focus, .ds-app-select:focus-visible { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(74,134,232,0.24); }",
+      "scope": "app"
+    },
+    {
+      "name": "App: Switch and Checkbox",
+      "kind": "input",
+      "refersTo": "app-switch-on",
+      "description": "Drawn controls; the accent fills them when on or checked.",
+      "html": "<div class=\"ds-app-ctl\"><button class=\"ds-app-switch on\" role=\"switch\" aria-checked=\"true\"><span></span></button><button class=\"ds-app-switch\" role=\"switch\" aria-checked=\"false\"><span></span></button><input type=\"checkbox\" class=\"ds-app-check\" checked><input type=\"checkbox\" class=\"ds-app-check\"></div>",
+      "css": ":host { --band: #111213; --plat: #1a1c1e; --plat-2: #232629; --plat-3: #2d3034; --plat-4: #383c41; --ground: #0f1011; --white: #f4f4f1; --grey: #a0a3a7; --grey-2: #8a8e93; --rule: rgba(244,244,241,0.08); --rule-2: rgba(244,244,241,0.15); --accent: #4a86e8; } .ds-app-ctl { display: flex; align-items: center; gap: 14px; padding: 16px; background: var(--plat); } .ds-app-switch { width: 36px; height: 20px; padding: 0; border: 0; border-radius: 999px; background: var(--plat-4); cursor: pointer; transition: background 180ms; } .ds-app-switch:hover { background: #45494f; } .ds-app-switch span { display: block; width: 14px; height: 14px; margin-left: 3px; border-radius: 50%; background: var(--grey); transition: transform 180ms cubic-bezier(0.16,1,0.3,1), background 180ms; } .ds-app-switch.on { background: var(--accent); } .ds-app-switch.on span { background: #fff; transform: translateX(16px); } .ds-app-switch:focus-visible, .ds-app-check:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; } .ds-app-check { appearance: none; width: 16px; height: 16px; margin: 0; border: 1.5px solid var(--grey-2); border-radius: 4px; cursor: pointer; } .ds-app-check:hover { border-color: var(--grey); } .ds-app-check:checked { border-color: var(--accent); background: var(--accent) url(\"data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m4 8.3 2.6 2.6L12 5.4' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E\") center / 14px no-repeat; }",
+      "scope": "app"
+    },
+    {
+      "name": "App: Rail and Panel Head",
+      "kind": "nav",
+      "refersTo": "app-rail",
+      "description": "The 56px rail on the band with the travelling white disc, beside the panel headed by its sign band.",
+      "html": "<div class=\"ds-app-shell\"><nav class=\"ds-app-rail\"><span class=\"ds-app-disc\"></span><button class=\"ds-app-rb active\" aria-label=\"Spaces\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"4\" y=\"4\" width=\"6.5\" height=\"6.5\" rx=\"1.5\"/><rect x=\"13.5\" y=\"4\" width=\"6.5\" height=\"6.5\" rx=\"1.5\"/><rect x=\"4\" y=\"13.5\" width=\"6.5\" height=\"6.5\" rx=\"1.5\"/><rect x=\"13.5\" y=\"13.5\" width=\"6.5\" height=\"6.5\" rx=\"1.5\"/></svg></button><button class=\"ds-app-rb\" aria-label=\"Hosts\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"4\" y=\"4\" width=\"16\" height=\"7\" rx=\"1.5\"/><rect x=\"4\" y=\"13\" width=\"16\" height=\"7\" rx=\"1.5\"/></svg></button></nav><div class=\"ds-app-panel\"><div class=\"ds-app-head\"><h1>Spaces</h1></div></div></div>",
+      "css": ":host { --band: #111213; --plat: #1a1c1e; --plat-2: #232629; --plat-3: #2d3034; --plat-4: #383c41; --ground: #0f1011; --white: #f4f4f1; --grey: #a0a3a7; --grey-2: #8a8e93; --rule: rgba(244,244,241,0.08); --rule-2: rgba(244,244,241,0.15); --accent: #4a86e8; } .ds-app-shell { display: flex; height: 180px; } .ds-app-rail { position: relative; width: 56px; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 0; background: var(--band); border-right: 1px solid var(--rule); } .ds-app-disc { position: absolute; top: 10px; left: 8px; width: 40px; height: 40px; border-radius: 50%; background: var(--white); transition: transform 260ms cubic-bezier(0.16,1,0.3,1); } .ds-app-rb { position: relative; z-index: 1; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--grey); cursor: pointer; transition: color 180ms, background 120ms; } .ds-app-rb:hover { color: var(--white); background: var(--plat-2); } .ds-app-rb.active, .ds-app-rb.active:hover { color: var(--band); background: transparent; } .ds-app-rb:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; } .ds-app-panel { width: 272px; background: var(--plat); } .ds-app-head { display: flex; align-items: center; height: 52px; padding: 0 10px 0 16px; background: var(--band); border-bottom: 1px solid var(--rule); } .ds-app-head h1 { margin: 0; font: 700 19px/1 'Archivo', 'Segoe UI Variable Display', 'Segoe UI', sans-serif; letter-spacing: -0.02em; color: var(--white); }",
+      "scope": "app"
+    },
+    {
+      "name": "App: List Row with Line Bullet",
+      "kind": "custom",
+      "refersTo": "app-list-row",
+      "description": "A space or host: a round line bullet in its tag colour with a black Archivo letter, name over a second line, its state at the end.",
+      "html": "<div class=\"ds-app-list\"><div class=\"ds-app-item active\"><span class=\"ds-app-bullet\" style=\"--c:#e0a35a\">A</span><span class=\"ds-app-text\"><span>acme-web</span><span class=\"ds-app-sub\">feature/login-redirect</span></span><span class=\"ds-app-dot\"></span></div><div class=\"ds-app-item\"><span class=\"ds-app-bullet\" style=\"--c:#7dd3b0\">B</span><span class=\"ds-app-text\"><span>billing-api</span><span class=\"ds-app-sub\">main</span></span></div><div class=\"ds-app-item\"><span class=\"ds-app-bullet untagged\">D</span><span class=\"ds-app-text\"><span>docs-site</span><span class=\"ds-app-sub\">dev</span></span></div></div>",
+      "css": ":host { --band: #111213; --plat: #1a1c1e; --plat-2: #232629; --plat-3: #2d3034; --plat-4: #383c41; --ground: #0f1011; --white: #f4f4f1; --grey: #a0a3a7; --grey-2: #8a8e93; --rule: rgba(244,244,241,0.08); --rule-2: rgba(244,244,241,0.15); --accent: #4a86e8; } .ds-app-list { width: 272px; padding: 6px 0; background: var(--plat); font: 13px 'Segoe UI Variable Text', 'Segoe UI', sans-serif; color: var(--white); } .ds-app-item { display: flex; align-items: center; gap: 10px; min-height: 36px; margin: 1px 8px; padding: 6px 8px; border-radius: 8px; cursor: pointer; transition: background 120ms; } .ds-app-item:hover { background: var(--plat-2); } .ds-app-item.active { background: var(--plat-3); } .ds-app-bullet { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--c, var(--grey)); color: var(--band); font: 700 12px/1 'Archivo', 'Segoe UI Variable Display', 'Segoe UI', sans-serif; } .ds-app-bullet.untagged { background: var(--plat-3); color: var(--white); } .ds-app-text { display: flex; flex-direction: column; flex: 1; min-width: 0; line-height: 1.3; font-size: 13.5px; } .ds-app-sub { font: 11px 'Cascadia Mono', ui-monospace, Consolas, monospace; color: var(--grey); } .ds-app-dot { width: 8px; height: 8px; border-radius: 50%; background: #d9dad6; }",
+      "scope": "app"
+    },
+    {
+      "name": "App: Agents Line",
+      "kind": "custom",
+      "refersTo": "app-line-bullet",
+      "description": "Signature: agents as stations on one line, grouped by state; waiting ones ringed in amber; station times in Archivo.",
+      "html": "<div class=\"ds-app-line\"><div class=\"ds-app-group\">Waiting for you <b>1</b></div><div class=\"ds-app-station waiting\"><span class=\"ds-app-stop\" style=\"background:#f2a33a\"></span><span class=\"ds-app-name\">Terminal<small>acme-web</small></span><span class=\"ds-app-time\">2 min</span></div><div class=\"ds-app-group\">Working <b>1</b></div><div class=\"ds-app-station\"><span class=\"ds-app-stop\" style=\"background:#9b86f0\"></span><span class=\"ds-app-name\">Terminal<small>acme-web</small></span><span class=\"ds-app-time\">just now</span></div><div class=\"ds-app-group\">Idle <b>1</b></div><div class=\"ds-app-station\"><span class=\"ds-app-stop\" style=\"background:#4cb877\"></span><span class=\"ds-app-name\">Write tests<small>acme-web</small></span><span class=\"ds-app-time\">12 min</span></div></div>",
+      "css": ":host { --band: #111213; --plat: #1a1c1e; --plat-2: #232629; --plat-3: #2d3034; --plat-4: #383c41; --ground: #0f1011; --white: #f4f4f1; --grey: #a0a3a7; --grey-2: #8a8e93; --rule: rgba(244,244,241,0.08); --rule-2: rgba(244,244,241,0.15); --accent: #4a86e8; } .ds-app-line { position: relative; width: 272px; padding: 4px 0 6px; background: var(--plat); font: 13px 'Segoe UI Variable Text', 'Segoe UI', sans-serif; color: var(--white); } .ds-app-line::before { content: ''; position: absolute; left: 29px; top: 18px; bottom: 22px; width: 3px; margin-left: -1.5px; border-radius: 2px; background: var(--plat-3); } .ds-app-group { position: relative; padding: 10px 16px 4px 52px; font-size: 12px; font-weight: 600; color: var(--grey); } .ds-app-group b { font-weight: 600; color: var(--grey-2); } .ds-app-group::before { content: ''; position: absolute; left: 24.5px; top: 13.5px; width: 9px; height: 9px; border-radius: 50%; background: var(--plat); box-shadow: inset 0 0 0 2px var(--plat-3); } .ds-app-station { display: flex; align-items: center; gap: 10px; min-height: 36px; margin: 1px 8px; padding: 6px 8px; border-radius: 8px; cursor: pointer; transition: background 120ms; } .ds-app-station:hover { background: var(--plat-2); } .ds-app-stop { position: relative; z-index: 1; width: 13px; height: 13px; margin: 0 6.5px; border-radius: 50%; box-shadow: 0 0 0 3px var(--plat); } .ds-app-station:hover .ds-app-stop { box-shadow: 0 0 0 3px var(--plat-2); } .ds-app-station.waiting .ds-app-stop::after { content: ''; position: absolute; inset: -5px; border-radius: 50%; border: 2px solid #f2a33a; } .ds-app-name { display: flex; flex-direction: column; flex: 1; line-height: 1.3; } .ds-app-name small { font-size: 11.5px; color: var(--grey); } .ds-app-time { font: 650 12.5px 'Archivo', 'Segoe UI Variable Display', 'Segoe UI', sans-serif; font-variant-numeric: tabular-nums; }",
+      "scope": "app"
+    },
+    {
+      "name": "App: Tabs on the Band",
+      "kind": "nav",
+      "refersTo": "app-tab-active",
+      "description": "Flat tabs on the black band; the focused tab merges into the terminal ground. Status dot leading, drawn close trailing.",
+      "html": "<div class=\"ds-app-tabs\"><button class=\"ds-app-tab\"><i style=\"background:#9b86f0\"></i>Terminal</button><button class=\"ds-app-tab\"><i style=\"background:#f2a33a\"></i>Terminal</button><button class=\"ds-app-tab active\"><i style=\"background:#d9dad6\"></i>Terminal<svg width=\"12\" height=\"12\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><path d=\"M6.5 6.5l11 11M17.5 6.5l-11 11\"/></svg></button></div><div class=\"ds-app-ground\"></div>",
+      "css": ":host { --band: #111213; --plat: #1a1c1e; --plat-2: #232629; --plat-3: #2d3034; --plat-4: #383c41; --ground: #0f1011; --white: #f4f4f1; --grey: #a0a3a7; --grey-2: #8a8e93; --rule: rgba(244,244,241,0.08); --rule-2: rgba(244,244,241,0.15); --accent: #4a86e8; } .ds-app-tabs { display: flex; background: var(--band); border-bottom: 1px solid var(--rule); } .ds-app-tab { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px 0 14px; border: 0; border-right: 1px solid var(--rule); border-radius: 0; background: transparent; color: var(--grey); font: 600 13px 'Segoe UI Variable Text', 'Segoe UI', sans-serif; cursor: pointer; transition: background 120ms, color 120ms; } .ds-app-tab:hover { background: rgba(244,244,241,0.03); color: var(--white); } .ds-app-tab.active { background: var(--ground); color: var(--white); } .ds-app-tab:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; } .ds-app-tab i { width: 8px; height: 8px; border-radius: 50%; } .ds-app-ground { height: 60px; background: var(--ground); }",
+      "scope": "app"
+    },
+    {
+      "name": "App: Tooltip",
+      "kind": "custom",
+      "refersTo": "app-tooltip",
+      "description": "The sign turned over: a white plate with black lettering.",
+      "html": "<div class=\"ds-app-tipwrap\"><span class=\"ds-app-tip\">Open in a new tab\nCtrl T</span></div>",
+      "css": ":host { --band: #111213; --plat: #1a1c1e; --plat-2: #232629; --plat-3: #2d3034; --plat-4: #383c41; --ground: #0f1011; --white: #f4f4f1; --grey: #a0a3a7; --grey-2: #8a8e93; --rule: rgba(244,244,241,0.08); --rule-2: rgba(244,244,241,0.15); --accent: #4a86e8; } .ds-app-tipwrap { padding: 20px; background: var(--plat); } .ds-app-tip { display: inline-block; padding: 5px 9px; border-radius: 6px; background: var(--white); color: var(--band); font: 500 12px/1.4 'Segoe UI Variable Text', 'Segoe UI', sans-serif; white-space: pre-line; box-shadow: 0 8px 24px -4px rgba(0,0,0,0.55); }",
+      "scope": "app"
+    },
+    {
+      "name": "App: Settings Group",
+      "kind": "card",
+      "refersTo": "app-settings-box",
+      "description": "A named group: Archivo heading over one Platform box; each row says what the setting does on the left and holds the control on the right.",
+      "html": "<section class=\"ds-app-set\"><h3>Colour</h3><div class=\"ds-app-box\"><div class=\"ds-app-row2\"><div><div class=\"ds-app-label\">Accent</div><div class=\"ds-app-hint\">Focus, switches, selection and the terminal cursor.</div></div><span class=\"ds-app-swatch\"></span></div><div class=\"ds-app-row2\"><div><div class=\"ds-app-label\">Claude hooks</div><div class=\"ds-app-hint\">Exact waiting and working states.</div></div><span class=\"ds-app-status\">Connected</span></div></div></section>",
+      "css": ":host { --band: #111213; --plat: #1a1c1e; --plat-2: #232629; --plat-3: #2d3034; --plat-4: #383c41; --ground: #0f1011; --white: #f4f4f1; --grey: #a0a3a7; --grey-2: #8a8e93; --rule: rgba(244,244,241,0.08); --rule-2: rgba(244,244,241,0.15); --accent: #4a86e8; } .ds-app-set { padding: 20px; background: var(--ground); font-family: 'Segoe UI Variable Text', 'Segoe UI', sans-serif; color: var(--white); } .ds-app-set h3 { margin: 0 0 10px; font: 700 14px 'Archivo', 'Segoe UI Variable Display', 'Segoe UI', sans-serif; } .ds-app-box { background: var(--plat); border: 1px solid var(--rule); border-radius: 10px; } .ds-app-row2 { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 24px; padding: 14px 16px; border-top: 1px solid var(--rule); } .ds-app-row2:first-child { border-top: 0; } .ds-app-label { font-size: 13.5px; font-weight: 600; } .ds-app-hint { margin-top: 3px; font-size: 12.5px; line-height: 1.5; color: var(--grey); } .ds-app-swatch { width: 28px; height: 28px; border-radius: 7px; background: var(--accent); } .ds-app-status { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 600; color: #4cb877; } .ds-app-status::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }",
+      "scope": "app"
     }
   ],
   "narrative": {
@@ -132,12 +958,42 @@
       "Status colours are the app's own and carry only their app meaning."
     ],
     "rules": [
-      { "name": "The Rust Is Stripe Rule", "body": "Rust appears only as the shell's stripes and the small round marks that echo them (bullets, selection). It never fills a button, colours a word, or tints a surface.", "section": "colors" },
-      { "name": "The Status Is The App's Rule", "body": "Amber, violet and green mean waiting, working and idle, as they do in the app. They are never decoration, never a category colour, never a brand accent.", "section": "colors" },
-      { "name": "The One Pearl Rule", "body": "A page has at most one pearl-ground section, and it is where the page turns inside out (on the landing page, privacy). Everything else sits on ink.", "section": "colors" },
-      { "name": "The One Face Rule", "body": "Commissioner sets everything but code. No second display face, no system face in its place.", "section": "typography" },
-      { "name": "The Flare On Headings Rule", "body": "FLAR 60 belongs to display and headline sizes; body and labels stay at FLAR 0.", "section": "typography" },
-      { "name": "The No Glow Rule", "body": "Nothing on the page emits light. Media sits in a dark shadow on ink; there are no coloured glows, halos or blurred light behind a screenshot.", "section": "elevation" }
+      {
+        "name": "The Rust Is Stripe Rule",
+        "body": "Rust appears only as the shell's stripes and the small round marks that echo them (bullets, selection). It never fills a button, colours a word, or tints a surface.",
+        "section": "colors",
+        "scope": "site"
+      },
+      {
+        "name": "The Status Is The App's Rule",
+        "body": "Amber, violet and green mean waiting, working and idle, as they do in the app. They are never decoration, never a category colour, never a brand accent.",
+        "section": "colors",
+        "scope": "site"
+      },
+      {
+        "name": "The One Pearl Rule",
+        "body": "A page has at most one pearl-ground section, and it is where the page turns inside out (on the landing page, privacy). Everything else sits on ink.",
+        "section": "colors",
+        "scope": "site"
+      },
+      {
+        "name": "The One Face Rule",
+        "body": "Commissioner sets everything but code. No second display face, no system face in its place.",
+        "section": "typography",
+        "scope": "site"
+      },
+      {
+        "name": "The Flare On Headings Rule",
+        "body": "FLAR 60 belongs to display and headline sizes; body and labels stay at FLAR 0.",
+        "section": "typography",
+        "scope": "site"
+      },
+      {
+        "name": "The No Glow Rule",
+        "body": "Nothing on the page emits light. Media sits in a dark shadow on ink; there are no coloured glows, halos or blurred light behind a screenshot.",
+        "section": "elevation",
+        "scope": "site"
+      }
     ],
     "dos": [
       "**Do** set every surface on Deep-Sea Ink, with depth from `ink-2` and `ink-3` and edges from `line` and `line-2` hairlines.",
@@ -155,6 +1011,112 @@
       "**Don't** put a coloured glow or halo behind a screenshot or the shell.",
       "**Don't** load a font, image, script or stylesheet from anywhere else; everything is served from `site/`.",
       "**Don't** use kickers or eyebrow labels above headings, or a second display typeface."
+    ],
+    "scope": "site"
+  },
+  "narrativeApp": {
+    "scope": "app",
+    "northStar": "Transit Signage",
+    "overview": "The app reads like a transit system's signage, after the Unimark standards for the New York subway. Black sign bands (`app-band`) name where you are: the title bar with the wordmark, the head of the list panel, every dialog's header, the quick-search field and the tab strip. Below them sit the platforms, three lifted greys (`app-plat` to `app-plat-3`) for lists and controls, and under the terminals the darkest ground (`app-ground`). Lettering is signage white (`app-white`) with one grey for secondary text. Every agent is a station on one line drawn down the panel, so what waits for you is legible from across the room.\n\nColour is spent on state. A violet, amber, green, white or red dot means one thing wherever it appears, and nothing else in the shell is coloured except the line bullets that carry a space's or host's own tag colour. The accent blue is the user's to change, and for that reason it never marks a state: it is focus, selection, switches, checked boxes, drop targets, progress and the terminal cursor. Themes recolour the terminal and nothing around it.\n\nDensity is a working tool's: 13px running text in the system face, 34px controls, 36px rows, one 800px reading column for Settings. The shell refuses the near-black, violet-glow terminal default: no glows, no gradients, no tinted glass. Motion is state change only and short, because people work in this all day: 120, 180 and 260ms on two curves, a white disc that travels between rail items, lists and pages that rise 6px into place, menus and dialogs that scale in, and a ripple that rings twice when an agent starts waiting. Under reduced motion everything arrives at once and the status rings hold still instead of pulsing.",
+    "keyCharacteristics": [
+      "Black sign bands name places; platform greys hold lists and controls; terminals sit on the darkest ground.",
+      "Signage white lettering, one grey for secondary text, one fainter grey for hints and counts.",
+      "Colour only for state and for a place's own line colour; the accent is interaction, never state.",
+      "Archivo for the signs (wordmark, band titles, headings, bullet letters, station times); Segoe UI Variable for everything read; Cascadia Mono for code and paths.",
+      "Places are circles (rail disc, line bullets, stations, dots); controls are softly rounded rectangles.",
+      "One white sign plate per view is the primary action.",
+      "Agents drawn as one line with status stations; waiting ones ringed.",
+      "Motion on state changes only, 120 to 260ms, off under reduced motion."
+    ],
+    "rules": [
+      {
+        "name": "The Colour Is State Rule",
+        "body": "In the shell, colour means a state or names a line. Surfaces, rows, headings, icons and buttons are neutral; a row is lit by a lighter grey, never a tint.",
+        "section": "colors",
+        "scope": "app"
+      },
+      {
+        "name": "The Accent Is Not A State Rule",
+        "body": "The accent marks interaction (focus, selection, on, checked, drop here, progress, cursor) and nothing else. Changing it must never change what a state looks like, so no status, notice or badge is ever drawn in it.",
+        "section": "colors",
+        "scope": "app"
+      },
+      {
+        "name": "The One Meaning Rule",
+        "body": "Violet is working, amber is waiting for you, green is done or connected, the white lamp is live, red is error. Each keeps its meaning in tabs, rows, the rail, the status bar and Settings alike.",
+        "section": "colors",
+        "scope": "app"
+      },
+      {
+        "name": "The Terminal-Only Theme Rule",
+        "body": "A theme is a terminal palette. The shell's colours are fixed in `global.css`; only `--accent` reaches them, and that is the user's.",
+        "section": "colors",
+        "scope": "app"
+      },
+      {
+        "name": "The Signage Voice Rule",
+        "body": "Archivo sets only what a sign would: the wordmark, band titles, page, dialog and group headings, bullet letters and station times. Running text, labels, buttons and tabs stay in the system face.",
+        "section": "typography",
+        "scope": "app"
+      },
+      {
+        "name": "The Sentence Case Rule",
+        "body": "Labels and headings are sentence case at normal tracking. Nothing is set in capitals or spaced out to look like a label.",
+        "section": "typography",
+        "scope": "app"
+      },
+      {
+        "name": "The Floats Only Rule",
+        "body": "Nothing docked in the shell casts a shadow. A shadow means the thing is over the window and will go away.",
+        "section": "elevation",
+        "scope": "app"
+      },
+      {
+        "name": "The Sign Bands Name Places Rule",
+        "body": "A black band carries the name of where you are, and only that: the wordmark, the list, the dialog, the search, the open tabs. Content never sits on a band, and a band is never decoration.",
+        "section": "components",
+        "scope": "app"
+      },
+      {
+        "name": "The One Sign Plate Rule",
+        "body": "A view has at most one white sign plate, and it is the action the view exists for. Everything else is a grey plate, a ghost or an outlined danger button.",
+        "section": "components",
+        "scope": "app"
+      },
+      {
+        "name": "The Drawn Icon Rule",
+        "body": "Icons are stroked SVG on one 24-unit grid with a 2px stroke. Text characters (arrows, ticks, crosses, triangles, ellipses) never stand in for icons.",
+        "section": "components",
+        "scope": "app"
+      },
+      {
+        "name": "The State Changes Only Rule",
+        "body": "Motion marks a change of state, at 120, 180 or 260ms. Nothing moves on its own except a state's blink and the waiting station's two ripples, and reduced motion stops even those while keeping their rings.",
+        "section": "components",
+        "scope": "app"
+      }
+    ],
+    "dos": [
+      "**Do** name every place on a black sign band (`app-band`): title bar, panel head, dialog header, quick-search field, tab strip.",
+      "**Do** light rows and buttons with the next grey up the ladder (`app-plat-2`, `app-plat-3`, `app-plat-4`), never with a tint.",
+      "**Do** spend colour on state, one meaning each, and use `app-error-text` rather than `app-error` for red words.",
+      "**Do** keep the accent for focus, selection, switches, checkboxes and radios, drop targets, progress and the cursor.",
+      "**Do** make the primary action the white sign plate, at most one per view, and let a destructive action stay outlined until hovered.",
+      "**Do** keep every field, select and button in a row at `app-control-h` (34px).",
+      "**Do** set signs in Archivo and everything read in the system face, sentence case.",
+      "**Do** draw icons as stroked 24-unit SVG and check marks and boxes as drawn shapes.",
+      "**Do** animate state changes only, on `--dur-1`/`--dur-2`/`--dur-3` (120/180/260ms) with `--ease` or `--ease-out`, and let reduced motion drop them while status rings hold still."
+    ],
+    "donts": [
+      "**Don't** draw a status, notice or badge in the accent; a user who changes the accent must not change what a state looks like.",
+      "**Don't** use violet, amber, green or red for anything but working, waiting, done/connected and error.",
+      "**Don't** let a theme reach the shell: themes recolour the terminal only.",
+      "**Don't** put two white sign plates in one view.",
+      "**Don't** set running text, buttons or tabs in Archivo, or capitals and wide tracking on labels.",
+      "**Don't** use text characters (arrows, ticks, crosses, triangles) as icons.",
+      "**Don't** add glows, gradients, coloured shadows or a shadow under anything docked.",
+      "**Don't** run an animation on a loop by itself, except a state's own blink.",
+      "**Don't** use a native `<select>` or native checkbox; the drawn ones are the system."
     ]
   }
 }
