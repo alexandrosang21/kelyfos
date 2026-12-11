@@ -340,6 +340,16 @@ function TerminalPage() {
             />
           </SettingRow>
           <SettingRow
+            label="Copy text as soon as it is selected"
+            hint="Releasing the mouse after a selection puts the text on the clipboard. Ctrl C copies either way."
+          >
+            <Switch
+              on={terminal.copyOnSelect}
+              label="Copy on select"
+              onChange={(on) => setTerminal({ copyOnSelect: on })}
+            />
+          </SettingRow>
+          <SettingRow
             label="Scrollback lines"
             htmlFor="scrollback"
             hint="History kept per terminal. A full 10,000 lines of a wide pane is around 25 MB, so many busy tabs add up; lowering it trims open terminals too."

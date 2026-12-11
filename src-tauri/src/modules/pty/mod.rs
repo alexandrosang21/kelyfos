@@ -437,6 +437,15 @@ pub async fn pty_open(
     close_session(&app, &terminal_id);
     emit_status(&app, &terminal_id, "connecting", None);
 
+    // On Windows this is ConPTY, and which ConPTY is decided inside
+    // portable-pty: it loads a `conpty.dll` found beside kelyfos.exe before the
+    // one built into Windows. The installer puts Windows Terminal's there (see
+    // src-tauri/conpty/README.md): the inbox host only changes with Windows
+    // itself and runs years behind, and it is the one that rewrites a
+    // program's output into its own repaints, the tearing seen in status lines
+    // and full-screen apps. Windows Terminal, VS Code and WezTerm all ship this
+    // same pair for that reason. Without the file (cargo test, a dev build
+    // that skipped resources) the inbox one is used and everything still works.
     let pty_system = native_pty_system();
     let pair = pty_system
         .openpty(PtySize {
@@ -480,6 +489,12 @@ pub async fn pty_open(
         cmd.cwd(dir);
     }
     cmd.env("TERM", "xterm-256color");
+    // xterm.js draws 24-bit colour, and COLORTERM is the only way a program
+    // can learn that: TERM says 256 at most. Without it Claude Code falls back
+    // to a reduced palette, its mascot and accents plain white (it even shows
+    // a tip saying so). VS Code's terminal and Ghostty set it the same way.
+    // Local only: ssh does not forward it, so a remote shell sees its own.
+    cmd.env("COLORTERM", "truecolor");
     // Identity for anything running inside this terminal that wants to report
     // back — Claude Code's hooks above all. Hook commands are grandchildren of
     // this shell, so they inherit these and can name the exact tab they belong
