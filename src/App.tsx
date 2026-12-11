@@ -69,6 +69,59 @@ function useTerminalZoom() {
 }
 
 /**
+ * Alt+Shift+= splits the focused pane to the right, Alt+Shift+- splits it
+ * downwards: Windows Terminal's keys, so they are already in the hands of the
+ * people most likely to want them. Matched on `code`, the physical key, since
+ * the character those keys type differs by layout (and Option on a Mac turns
+ * them into ± and —). Neither combination means anything to a shell, so
+ * taking them costs nothing.
+ */
+function useSplitHotkeys() {
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (!e.altKey || !e.shiftKey || e.ctrlKey || e.metaKey) return;
+      const direction = e.code === "Equal" ? "right" : e.code === "Minus" ? "down" : null;
+      if (!direction) return;
+      e.preventDefault();
+      e.stopPropagation();
+      getWorkspace(useWorkspacesStore.getState().activeId)?.splitActive(direction);
+    };
+    window.addEventListener("keydown", onKeyDown, true);
+    return () => window.removeEventListener("keydown", onKeyDown, true);
+  }, []);
+}
+
+/**
+ * Ctrl+Tab and Ctrl+Shift+Tab step through the active workspace's tabs, as in
+ * Windows Terminal and every browser; Ctrl+PageDown/PageUp do the same, as in
+ * VS Code's terminal. A shell gets nothing it would miss: terminals send a
+ * plain Tab for Ctrl+Tab, and Ctrl+PageUp/Down reach almost no program.
+ */
+function useTabHotkeys() {
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (!e.ctrlKey || e.altKey || e.metaKey) return;
+      const step =
+        e.key === "Tab"
+          ? e.shiftKey
+            ? -1
+            : 1
+          : !e.shiftKey && e.key === "PageDown"
+            ? 1
+            : !e.shiftKey && e.key === "PageUp"
+              ? -1
+              : 0;
+      if (!step) return;
+      e.preventDefault();
+      e.stopPropagation();
+      getWorkspace(useWorkspacesStore.getState().activeId)?.cycleTab(step);
+    };
+    window.addEventListener("keydown", onKeyDown, true);
+    return () => window.removeEventListener("keydown", onKeyDown, true);
+  }, []);
+}
+
+/**
  * Kill the webview's own context menu app-wide.
  *
  * This is a desktop app, not a page: "Reload", "Back", "Inspect Element" and
@@ -134,6 +187,8 @@ function App() {
 
   useTerminalZoom();
   useCloseTerminalHotkey();
+  useSplitHotkeys();
+  useTabHotkeys();
   useNoNativeContextMenu();
   useQuickSearchHotkey(useCallback(() => setQuickSearchOpen(true), []));
 
