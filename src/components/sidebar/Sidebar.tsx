@@ -23,6 +23,7 @@ import {
   type AgentRow,
 } from "../../lib/spaces";
 import { useBranches } from "../../lib/useBranches";
+import { useModsStore, type ModSidebarSection, type ModStatus } from "../../lib/mods";
 import { getWorkspace, whenWorkspaceReady } from "../../lib/workspaceHandles";
 import { useSnippetsStore } from "../../stores/snippets";
 import { useAgentMessagesStore } from "../../stores/agentMessages";
@@ -186,6 +187,68 @@ const AGENT_GROUPS: { group: AgentGroup | "pinned"; label: string }[] = [
 /** One shared empty list for the pin selectors; see NO_ENTRIES in TeamPanel. */
 const NO_PINS: string[] = [];
 
+/** A mod's row state, drawn as the dot the app already uses for it. */
+const MOD_STATUS_CLASS: Record<ModStatus, string> = {
+  ok: "connected",
+  working: "ai_running",
+  waiting: "ai_waiting",
+  error: "error",
+  idle: "idle",
+};
+
+/**
+ * A mod's section: its title, marked "mod" so it can never pass for one of
+ * the app's own lists, and its rows. The search field filters them like the
+ * rest of the panel; a section with nothing matching drops out.
+ */
+function ModSection({ section, query }: { section: ModSidebarSection; query: string }) {
+  const click = useModsStore((s) => s.clickSidebarItem);
+  const items = query
+    ? section.items.filter((it) => `${it.label}\n${it.detail}`.toLowerCase().includes(query))
+    : section.items;
+  if (query && !items.length) return null;
+  const press = (id: string) => click(section.modId, id);
+  return (
+    <>
+      <div className="sidebar-section-title" title={`Added by the "${section.modName}" mod`}>
+        <span className="section-label">
+          {section.title || section.modName}
+          <span className="mod-chip">mod</span>
+        </span>
+      </div>
+      {items.length === 0 && <div className="sidebar-item sidebar-empty">Nothing here yet</div>}
+      {items.map((it, i) => (
+        <div
+          key={`${i}:${it.id}`}
+          className={`sidebar-item agent-item mod-item${it.clickable ? "" : " static"}`}
+          role={it.clickable ? "button" : undefined}
+          tabIndex={it.clickable ? 0 : undefined}
+          onClick={it.clickable ? () => press(it.id) : undefined}
+          onKeyDown={
+            it.clickable
+              ? (e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    press(it.id);
+                  }
+                }
+              : undefined
+          }
+          title={[it.label, it.detail].filter(Boolean).join("\n")}
+        >
+          {/* No state: the list's neutral bullet, so every label lines up. */}
+          {it.status ? <span className={`status-dot ${MOD_STATUS_CLASS[it.status]}`} /> : <span className="dot" />}
+          <span className="host-text">
+            <span className="item-name">{it.label}</span>
+            {it.detail && <span className="host-address">{it.detail}</span>}
+          </span>
+          {it.badge && <span className="item-sub">{it.badge}</span>}
+        </div>
+      ))}
+    </>
+  );
+}
+
 /** Statuses worth a dot on the other mode's switch: something over there is
  *  waiting to be looked at. */
 const NOTICE: string[] = ["ai_waiting", "ai_done", "error"];
@@ -284,6 +347,7 @@ export function Sidebar({ onOpenQuickSearch }: Props) {
   const pinnedSpaces = useSettingsStore((s) => s.ui.pinnedSpaces ?? NO_PINS);
   const pinnedAgents = useSettingsStore((s) => s.ui.pinnedAgents ?? NO_PINS);
   const teams = useTeamsStore((s) => s.teams);
+  const modSections = useModsStore((s) => s.sections);
   const removeTeam = useTeamsStore((s) => s.remove);
   const [editTeam, setEditTeam] = useState<Team | null>(null);
   const [creatingTeam, setCreatingTeam] = useState(false);
@@ -720,6 +784,12 @@ export function Sidebar({ onOpenQuickSearch }: Props) {
           })}
         </>
       )}
+
+      {/* Mods last: the user's own spaces and agents keep the top of the
+          list, whatever is installed. */}
+      {modSections.map((s) => (
+        <ModSection key={s.modId} section={s} query={agentQuery} />
+      ))}
     </>
   );
 

@@ -25,6 +25,7 @@ export const PERMISSION_TEXT: Record<string, string> = {
   "agents:read": "See your Claude agents: their tasks, spaces and states",
   "agents:message": "Send messages to your agents (typed only when an agent is idle)",
   "spaces:read": "See your spaces' names and folders",
+  "sidebar:write": "Add a section of its own to the Spaces list",
 };
 
 /** The permissions a mod was enabled with, by mod id, kept in the settings. */
@@ -43,16 +44,45 @@ export interface ModToast {
   text: string;
 }
 
+/**
+ * The states a mod's sidebar row can show, in the mod's words. Each maps to
+ * one the app already draws (MOD_STATUS_CLASS in Sidebar), so a mod cannot
+ * invent a look, and "waiting" means what it means everywhere else.
+ */
+export const MOD_STATUSES = ["ok", "working", "waiting", "error", "idle"] as const;
+export type ModStatus = (typeof MOD_STATUSES)[number];
+
+export interface ModSidebarItem {
+  id: string;
+  label: string;
+  detail: string;
+  status: ModStatus | null;
+  badge: string;
+  /** The mod gave the row an onClick, so it is drawn as something to press. */
+  clickable: boolean;
+}
+
+/** One mod's section in the Spaces list: data only, drawn by the app. */
+export interface ModSidebarSection {
+  modId: string;
+  modName: string;
+  title: string;
+  items: ModSidebarItem[];
+}
+
 interface ModsState {
   mods: ModInfo[];
   commands: ModCommand[];
   toasts: ModToast[];
+  /** Sections mods put in the Spaces list, in mod-name order. */
+  sections: ModSidebarSection[];
   /** Errors raised while a mod ran, by mod id. */
   runtimeErrors: Record<string, string>;
   reload: () => Promise<void>;
   enable: (id: string, permissions: string[]) => void;
   disable: (id: string) => void;
   runCommand: (modId: string, commandId: string) => void;
+  clickSidebarItem: (modId: string, itemId: string) => void;
   dismissToast: (id: string) => void;
 }
 
@@ -61,12 +91,27 @@ const NEEDS: Record<string, string> = {
   "agents.list": "agents:read",
   "agents.message": "agents:message",
   "spaces.list": "spaces:read",
+  "sidebar.set": "sidebar:write",
+  "sidebar.clear": "sidebar:write",
   "event:agent:state": "agents:read",
   "event:space:open": "spaces:read",
 };
 
 /** Per mod, per minute: toasts and agent messages beyond this are dropped. */
 const RATE_PER_MINUTE = 20;
+
+/**
+ * A section is a short list beside the user's own, not a second app: past
+ * this many rows the rest are dropped, and every string is cut to its field.
+ */
+const MAX_SIDEBAR_ITEMS = 30;
+
+/**
+ * Sidebar updates are not rate limited like toasts, since a mod mirroring
+ * something live may well set its section on every change. They are coalesced
+ * instead: the latest per mod wins, and the list is redrawn at most this often.
+ */
+const SIDEBAR_FLUSH_MS = 100;
 
 /**
  * Runs before the mod's own code, inside the worker. It strips every way to
@@ -88,6 +133,7 @@ const BOOTSTRAP = `"use strict";
   const pending = new Map();
   const commands = new Map();
   const events = new Map();
+  const clicks = new Map();
   let seq = 0;
   const call = (op, args) => new Promise((resolve, reject) => {
     const id = ++seq;
@@ -109,7 +155,25 @@ const BOOTSTRAP = `"use strict";
       if (run) Promise.resolve().then(run).catch(report);
     } else if (m.kind === "event") {
       for (const h of events.get(m.name) || []) Promise.resolve().then(() => h(m.payload)).catch(report);
+    } else if (m.kind === "sidebar") {
+      const run = clicks.get(m.id);
+      if (run) Promise.resolve().then(run).catch(report);
     }
+  };
+  // A row's onClick stays here, in the worker: only the row's data crosses
+  // to the page, and a click comes back as its id.
+  const opt = (v) => (v === undefined || v === null ? "" : String(v));
+  const setSidebar = (section) => {
+    section = section || {};
+    clicks.clear();
+    const items = (Array.isArray(section.items) ? section.items : []).map((it, i) => {
+      it = it || {};
+      const id = it.id === undefined || it.id === null ? String(i) : String(it.id);
+      const clickable = typeof it.onClick === "function";
+      if (clickable) clicks.set(id, it.onClick);
+      return { id, label: opt(it.label), detail: opt(it.detail), status: opt(it.status), badge: opt(it.badge), clickable };
+    });
+    return call("sidebar.set", { title: opt(section.title), items });
   };
   const kelyfos = Object.freeze({
     notify: (text) => call("notify", { text: String(text) }),
@@ -130,6 +194,13 @@ const BOOTSTRAP = `"use strict";
       message: (terminalIds, text) => call("agents.message", { terminalIds, text: String(text) }),
     }),
     spaces: Object.freeze({ list: () => call("spaces.list", {}) }),
+    sidebar: Object.freeze({
+      set: setSidebar,
+      clear: () => {
+        clicks.clear();
+        return call("sidebar.clear", {});
+      },
+    }),
   });
   Object.defineProperty(self, "kelyfos", { value: kelyfos, writable: false, configurable: false });
 })();
@@ -185,6 +256,51 @@ function currentAgents() {
   ).map((r) => ({ terminalId: r.terminalId, title: r.title, space: r.place, group: r.group, since: r.since }));
 }
 
+/** A string field from a mod, whatever it sent, cut to `max` characters. */
+function field(v: unknown, max: number) {
+  return (typeof v === "string" ? v : v === undefined || v === null ? "" : String(v)).slice(0, max);
+}
+
+/**
+ * One row as the page will draw it. The bootstrap already shapes rows, but a
+ * mod can post to the page itself, around it, so this is the check that
+ * counts: only known fields, only strings, a status from MOD_STATUSES or none.
+ * React escapes the text, so a row cannot carry markup.
+ */
+function sidebarItem(raw: unknown, index: number): ModSidebarItem {
+  const o = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
+  const status = field(o.status, 16) as ModStatus;
+  return {
+    id: field(o.id, 100) || String(index),
+    label: field(o.label, 80),
+    detail: field(o.detail, 120),
+    status: MOD_STATUSES.includes(status) ? status : null,
+    badge: field(o.badge, 12),
+    clickable: o.clickable === true,
+  };
+}
+
+/** The latest section per mod (null: cleared), waiting for the next flush. */
+const pendingSections = new Map<string, ModSidebarSection | null>();
+let flushTimer: number | undefined;
+
+function queueSection(modId: string, section: ModSidebarSection | null) {
+  pendingSections.set(modId, section);
+  if (flushTimer !== undefined) return;
+  flushTimer = window.setTimeout(() => {
+    flushTimer = undefined;
+    const byMod = new Map(useModsStore.getState().sections.map((s) => [s.modId, s]));
+    for (const [id, s] of pendingSections) {
+      // A mod stopped since it queued this (reload, turned off) keeps nothing.
+      if (s && running.has(id)) byMod.set(id, s);
+      else byMod.delete(id);
+    }
+    pendingSections.clear();
+    const sections = [...byMod.values()].sort((a, b) => a.modName.localeCompare(b.modName));
+    useModsStore.setState({ sections });
+  }, SIDEBAR_FLUSH_MS);
+}
+
 function handleCall(r: Running, msg: { id: number; op: string; args: Record<string, unknown> }) {
   const reply = (ok: boolean, value?: unknown, error?: string) =>
     r.worker?.postMessage({ kind: "reply", id: msg.id, ok, value, error });
@@ -229,6 +345,18 @@ function handleCall(r: Running, msg: { id: number; op: string; args: Record<stri
           .workspaces.filter(isSpace)
           .map((w) => ({ id: w.id, name: spaceName(w), folder: w.folder }))
       );
+    case "sidebar.set": {
+      // A row with no label has nothing to show; it is dropped, not drawn blank.
+      const items = (Array.isArray(args.items) ? args.items : [])
+        .slice(0, MAX_SIDEBAR_ITEMS)
+        .map(sidebarItem)
+        .filter((it) => it.label);
+      queueSection(r.info.id, { modId: r.info.id, modName: r.info.name, title: field(args.title, 40), items });
+      return reply(true);
+    }
+    case "sidebar.clear":
+      queueSection(r.info.id, null);
+      return reply(true);
     default:
       return reply(false, undefined, `Unknown call "${op}".`);
   }
@@ -249,7 +377,8 @@ function stopAll() {
     r.style?.remove();
   }
   running.clear();
-  useModsStore.setState({ commands: [] });
+  pendingSections.clear();
+  useModsStore.setState({ commands: [], sections: [] });
 }
 
 async function start(info: ModInfo, grant: string[]) {
@@ -314,6 +443,7 @@ export const useModsStore = create<ModsState>((set, get) => ({
   mods: [],
   commands: [],
   toasts: [],
+  sections: [],
   runtimeErrors: {},
 
   reload: async () => {
@@ -342,6 +472,10 @@ export const useModsStore = create<ModsState>((set, get) => ({
 
   runCommand: (modId, commandId) => {
     running.get(modId)?.worker?.postMessage({ kind: "command", id: commandId });
+  },
+
+  clickSidebarItem: (modId, itemId) => {
+    running.get(modId)?.worker?.postMessage({ kind: "sidebar", id: itemId });
   },
 
   dismissToast: (id) => set({ toasts: get().toasts.filter((t) => t.id !== id) }),

@@ -53,7 +53,9 @@ own pull request.
 - **Sync**: hosts and snippets between computers through a folder you already
   sync, encrypted with a passphrase kept in the keychain.
 - **Mods**: stylesheets and scripts from a mods folder, scripts sandboxed in a
-  worker with declared permissions (docs/MODS.md).
+  worker with declared permissions (docs/MODS.md). With `sidebar:write`, a mod
+  adds a section of its own to the Spaces list: it gives the rows, the app
+  draws them.
 - **Agents talk to each other**: an MCP server (`kelyfos --mcp`) gives every
   Claude in a team `list_agents` and `send_message`; messages are queued and
   labelled like forwards and show in the team's timeline. Opt-in, from

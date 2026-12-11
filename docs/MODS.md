@@ -28,6 +28,7 @@ can carry a stylesheet, a script, or both. After you add or change one, press **
 | `agents:read` | `kelyfos.agents.list()` and the `agent:state` event |
 | `agents:message` | `kelyfos.agents.message()`, delivered through the same queue as the Agents list: typed only when an agent is idle |
 | `spaces:read` | `kelyfos.spaces.list()` and the `space:open` event |
+| `sidebar:write` | `kelyfos.sidebar.set()` and `kelyfos.sidebar.clear()`: a section of its own at the end of the Spaces list |
 
 Nothing here reaches the terminals directly, the hosts, or the files on disk.
 
@@ -57,6 +58,8 @@ kelyfos.on(eventName, handler)              // see the events below
 kelyfos.agents.list()                       // agents:read
 kelyfos.agents.message(terminalIds, text)   // agents:message
 kelyfos.spaces.list()                       // spaces:read
+kelyfos.sidebar.set(section)                // sidebar:write, see below
+kelyfos.sidebar.clear()                     // sidebar:write
 ```
 
 **Events:**
@@ -66,6 +69,34 @@ kelyfos.spaces.list()                       // spaces:read
 
 **Limits:** notifications and messages are capped at 20 a minute per mod. A message an agent gets from a mod
 starts with `[From the "<mod name>" mod]`, so the agent knows it did not come from you.
+
+## A section in the sidebar
+
+With `sidebar:write`, a mod gets one section at the end of the Spaces list. You give the data and Kelyfos
+draws it, in the app's own rows, so a section looks like the rest of the list and follows the theme.
+
+```js
+kelyfos.sidebar.set({
+  title: "Deploys",
+  items: [
+    { id: "prod", label: "Production", detail: "v1.4.2, 3m ago", status: "ok", onClick: () => kelyfos.notify("prod") },
+    { id: "staging", label: "Staging", detail: "deploying", status: "working", badge: "2" },
+  ],
+});
+```
+
+- `title` heads the section, up to 40 characters; without one, the mod's name is used. The heading always
+  carries a small "mod" mark, so a section can never pass for one of the app's own lists.
+- Each item has a `label` (80 characters) and may have a `detail` line (120), a `badge` (12, a small pill
+  on the right) and a `status`, one of `"ok"`, `"working"`, `"waiting"`, `"error"`, `"idle"`, shown as the
+  dot the app uses for that state. Anything else shows no dot.
+- `onClick` runs in your script when the row is clicked. A row without one is shown, but cannot be pressed.
+- `id` tells rows apart for clicks; it defaults to the row's position.
+- Up to 30 items; the rest are dropped. Text is shown as text, never as markup.
+
+Each `set` replaces the whole section, so call it again whenever your data changes; updates are drawn at
+most ten times a second. `clear()` removes the section. The section goes when the mod is turned off or the
+mods are reloaded. The panel's search field filters its rows like the rest of the list.
 
 ## Example: agent alerts
 
