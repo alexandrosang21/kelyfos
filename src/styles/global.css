@@ -80,8 +80,12 @@
   --radius-lg: 10px;
   /* Every field, select and button in a row lines up at this height. */
   --control-h: 34px;
-  /* A tab strip, measured: FlexLayout's 42px header and the rule under it. */
-  --tabstrip-h: 43px;
+  /* The row of tabs above a workspace's panes (PaneTabStrip); the hosts
+     page laid over open sessions starts below it. */
+  --tabstrip-h: 44px;
+  /* Ground showing between panes and around them, which is what makes each
+     one a card (see "Panes as cards"). */
+  --pane-gap: 8px;
 
   /* State changes only, and short: people work in this all day. */
   --ease: cubic-bezier(0.2, 0, 0, 1);
@@ -1626,39 +1630,46 @@ textarea.snippet-command {
   min-height: 0;
 }
 
-/* Heads the hosts area's first tab strip: the way to the hosts page while
-   sessions are open. Drawn as a tab, but it is not one of the layout's. */
+/* Heads the hosts area's tab strip: the way to the hosts page while sessions
+   are open. Drawn beside the tabs, set off by a rule, but it is not one: it
+   cannot be closed, moved or saved. White when its page is in front, the one
+   lit sign on the strip. */
 .hosts-home-tab {
+  position: relative;
   display: inline-flex;
   align-items: center;
-  align-self: stretch;
-  gap: 8px;
-  height: 40px;
-  padding: 0 14px;
+  flex: none;
+  gap: 7px;
+  height: 30px;
+  padding: 0 11px;
+  margin-right: 9px;
   background: transparent;
   border: 0;
-  border-right: 1px solid var(--rule);
+  border-radius: var(--radius);
   color: var(--grey);
   font: 600 13px var(--font-ui);
   cursor: pointer;
   transition: background var(--dur-1) var(--ease), color var(--dur-1) var(--ease);
 }
 
+.hosts-home-tab::after {
+  content: "";
+  position: absolute;
+  right: -6px;
+  top: 6px;
+  bottom: 6px;
+  width: 1px;
+  background: var(--rule-2);
+}
+
 .hosts-home-tab:hover {
-  background: rgba(244, 244, 241, 0.03);
+  background: rgba(244, 244, 241, 0.04);
   color: var(--white);
 }
 
 .hosts-home-tab.on {
-  background: var(--ground);
-  color: var(--white);
-}
-
-/* With the hosts page in front, no session tab is the one being looked at. */
-.hosts-home-open .flexlayout__tab_button--selected,
-.hosts-home-open .flexlayout__tabset-selected .flexlayout__tab_button--selected {
-  background: transparent;
-  color: var(--grey);
+  background: var(--white);
+  color: var(--band);
 }
 
 /* ---------- ssh config import ---------- */
@@ -3274,10 +3285,10 @@ code.nowrap {
   --color-drag1: var(--accent);
   --color-drag2: var(--accent);
   --font-size: 13px;
-  /* Thin separator line, but keep a wider invisible hit area (::before) so it
-     stays easy to grab. */
-  --splitter-size: 5px;
-  --splitter-active-size: 10px;
+  /* The splitter is the gap between two cards, so it is as wide as the gap
+     and grabbable across all of it. */
+  --splitter-size: var(--pane-gap);
+  --splitter-active-size: 12px;
   font-family: inherit;
 }
 
@@ -3373,6 +3384,7 @@ code.nowrap {
    dot appears has to be listed: the bare `.status-dot` rules are the
    palette's own, so a container left out here silently falls back to green. */
 .flexlayout__tab_button_leading .status-dot.connected,
+.pane-tab .status-dot.connected,
 .sidebar-item .status-dot.connected,
 .rail-bullet .status-dot.connected,
 .host-card .status-dot.connected,
@@ -3382,6 +3394,7 @@ code.nowrap {
 
 /* Still connecting: the same lamp, blinking. */
 .flexlayout__tab_button_leading .status-dot.connecting,
+.pane-tab .status-dot.connecting,
 .sidebar-item .status-dot.connecting,
 .rail-bullet .status-dot.connecting,
 .host-card .status-dot.connecting,
@@ -3395,6 +3408,7 @@ code.nowrap {
    a solid low-opacity ring; the blink pulses the whole dot's opacity between
    0.5 and 1. */
 .flexlayout__tab_button_leading .status-dot.busy,
+.pane-tab .status-dot.busy,
 .sidebar-item .status-dot.busy,
 .rail-bullet .status-dot.busy,
 .host-card .status-dot.busy,
@@ -3466,7 +3480,9 @@ code.nowrap {
   will-change: transform;
 }
 
-.flexlayout__tab_button:hover .tab-title.overflowing .tab-title-inner {
+.flexlayout__tab_button:hover .tab-title.overflowing .tab-title-inner,
+.flexlayout__tab_button_stretch:hover .tab-title.overflowing .tab-title-inner,
+.pane-tab:hover .tab-title.overflowing .tab-title-inner {
   animation: tab-title-scroll var(--tab-title-duration, 2s) ease-in-out 0.1s
     infinite alternate;
 }
@@ -3508,35 +3524,316 @@ code.nowrap {
   background: var(--plat-2);
 }
 
-/* Terminal glyph with the tab count printed on its screen. */
-.terminal-count {
-  position: relative;
-  display: inline-flex;
-  line-height: 0;
-}
 
-.terminal-count-value {
+/* ---------- Tabs of panes ----------
+   A workspace is a row of tabs, and each tab a split of panes (PaneTabStrip,
+   lib/paneTabs). The strip sits on the ground above the cards, its tabs
+   rounded plates that light up when in front, as in the prototype the user
+   picked. */
+.workspace-view {
   position: absolute;
   inset: 0;
-  /* 38% is the vertical centre of the glyph's screen area. */
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding-bottom: 24%;
-  font-size: 8px;
-  font-weight: 600;
-  line-height: 1;
-  margin-top: 4px;
+  flex-direction: column;
 }
 
+.pane-tabs {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: 4px;
+  height: var(--tabstrip-h);
+  padding: 0 var(--pane-gap);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.pane-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.pane-tabs.drop-target {
+  box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--accent) 70%, transparent);
+}
+
+.pane-tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: 8px;
+  height: 30px;
+  padding: 0 5px 0 11px;
+  border-radius: var(--radius);
+  color: var(--grey);
+  font: 600 13px var(--font-ui);
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: background var(--dur-1) var(--ease), color var(--dur-1) var(--ease);
+}
+
+.pane-tab:hover {
+  background: rgba(244, 244, 241, 0.04);
+  color: var(--white);
+}
+
+.pane-tab.on {
+  background: var(--plat-2);
+  color: var(--white);
+  box-shadow: inset 0 0 0 1px var(--rule-2);
+}
+
+.pane-tab:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+/* Where a tab being dragged along the strip will land. */
+.pane-tab.drop-before::before {
+  content: "";
+  position: absolute;
+  left: -3px;
+  top: 6px;
+  bottom: 6px;
+  width: 2px;
+  border-radius: 1px;
+  background: var(--accent);
+}
+
+.pane-tab .status-dot {
+  width: 8px;
+  height: 8px;
+  min-width: 8px;
+}
+
+/* How many panes the tab holds, when more than one. */
+.pane-tab-count {
+  padding: 0 4px;
+  border: 1px solid var(--rule-2);
+  border-radius: 4px;
+  color: var(--grey-2);
+  font: 600 10px/15px var(--font-mono);
+}
+
+.pane-tab-close {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: none;
+  color: var(--grey);
+  opacity: 0;
+  cursor: pointer;
+  transition: opacity var(--dur-1) var(--ease), background var(--dur-1) var(--ease);
+}
+
+.pane-tab.on .pane-tab-close,
+.pane-tab:hover .pane-tab-close,
+.pane-tab-close:focus-visible {
+  opacity: 1;
+}
+
+.pane-tab-close:hover {
+  background: var(--plat-4);
+  color: var(--white);
+}
+
+/* The focused pane's host tag, a line under the tab's label. */
+.pane-tab-tag {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 0;
+  height: 2px;
+  border-radius: 2px;
+}
+
+.pane-tabs-new {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--grey);
+  font-size: 16px;
+  cursor: pointer;
+  transition: background var(--dur-1) var(--ease), color var(--dur-1) var(--ease);
+}
+
+.pane-tabs-new:hover {
+  background: var(--plat-2);
+  color: var(--white);
+}
+
+.pane-tabs-body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.pane-tab-body {
+  position: absolute;
+  inset: 0;
+}
+
+/* ---------- Panes as cards ----------
+   Every pane (a FlexLayout tabset holding one terminal) is a card of its own
+   on the ground, with a gap around it and a head naming what is in it: the
+   way Herdr frames a split screen, so two terminals side by side read as two
+   windows rather than one surface cut by a hairline. With more than one
+   pane, the focused one is outlined in the accent; a pane on its own needs
+   no marker, and a splitter only exists once there are two. */
+.flexlayout__layout_main {
+  padding: 0 var(--pane-gap) var(--pane-gap);
+}
+
+.flexlayout__tabset {
+  border: 1px solid var(--rule-2);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  transition: border-color var(--dur-2) var(--ease);
+}
+
+.flexlayout__layout:has(.flexlayout__splitter) .flexlayout__tabset:has(.flexlayout__tabset-selected) {
+  border-color: color-mix(in srgb, var(--accent) 80%, transparent);
+}
+
+/* The head: FlexLayout's single-tab stretch draws the pane's one tab across
+   the top. Dragging it moves the pane beside another (never into one: see
+   allowPaneDrop), so it shows the hand that says so. */
+.flexlayout__tab_button_stretch {
+  align-self: stretch;
+  height: 34px;
+  padding: 0 6px 0 12px;
+  gap: 8px;
+  color: var(--grey);
+  font-size: 12.5px;
+  font-weight: 700;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+}
+
+.flexlayout__tabset-selected .flexlayout__tab_button_stretch {
+  color: var(--white);
+}
+
+/* In a narrow head the path gives way and the name keeps its room. */
+.flexlayout__tab_button_stretch .tab-title {
+  flex: none;
+  max-width: 260px;
+}
+
+.flexlayout__tab_button_stretch .flexlayout__tab_button_content {
+  min-width: 0;
+  overflow: hidden;
+}
+
+/* A session's host tag runs under the whole head, buttons included: the
+   stripe is anchored to the head itself rather than to the name's button,
+   so FlexLayout's own positioned boxes in between have to stand down. */
+.flexlayout__tabset_tabbar_outer:has(.flexlayout__tab_button_stretch) {
+  position: relative;
+}
+
+.flexlayout__tabset_tabbar_outer:has(.flexlayout__tab_button_stretch) .flexlayout__mini_scrollbar_container,
+.flexlayout__tabset_tabbar_outer:has(.flexlayout__tab_button_stretch) .flexlayout__tabset_tabbar_inner,
+.flexlayout__tabset_tabbar_outer:has(.flexlayout__tab_button_stretch) .flexlayout__tabset_tabbar_inner_tab_container {
+  position: static;
+}
+
+.flexlayout__tab_button_stretch .claude-mark {
+  margin-left: 2px;
+}
+
+/* The head's buttons: Files, the splits, then FlexLayout's maximize and
+   close. Quiet until the pane is pointed at or has the focus. */
+.flexlayout__tabset .flexlayout__tab_toolbar {
+  opacity: 0.5;
+  transition: opacity var(--dur-1) var(--ease);
+}
+
+.flexlayout__tabset:hover .flexlayout__tab_toolbar,
+.flexlayout__tabset:has(.flexlayout__tabset-selected) .flexlayout__tab_toolbar,
+.flexlayout__tab_toolbar:focus-within {
+  opacity: 1;
+}
+
+.flexlayout__tab_toolbar .tabset-btn,
+.flexlayout__tab_toolbar_button {
+  display: inline-grid;
+  place-items: center;
+  min-width: 26px;
+  height: 26px;
+  margin: 0;
+  padding: 0 5px !important;
+  border: 0;
+  border-radius: 5px;
+  background: none;
+  color: var(--grey);
+  cursor: pointer;
+}
+
+.flexlayout__tab_toolbar .tabset-btn:hover,
+.flexlayout__tab_toolbar_button:hover {
+  background: var(--plat-3);
+  color: var(--white);
+}
+
+/* A session's way to its files: labelled, since it is the one button in
+   the head that opens something new rather than rearranging what is here. */
+.flexlayout__tab_toolbar .pane-files {
+  display: inline-flex;
+  gap: 6px;
+  margin-right: 4px;
+  padding: 0 8px !important;
+  box-shadow: inset 0 0 0 1px var(--rule-2);
+  font: 600 12px var(--font-ui);
+}
+
+/* The terminal is not inside the tabset element: FlexLayout draws each tab's
+   content in a layer of its own, laid over the tabset's content box. So it
+   rounds its own lower corners to stay within the card's. */
+.flexlayout__tab_moveable {
+  border-radius: 0 0 calc(var(--radius-lg) - 1px) calc(var(--radius-lg) - 1px);
+}
+
+/* The gap itself: ground, with the accent coming up faintly under the
+   pointer so it reads as something to drag. */
 .flexlayout__splitter {
-  background: var(--band);
+  background: transparent;
+  border-radius: var(--radius-sm);
+  transition: background var(--dur-1) var(--ease);
 }
 
 .flexlayout__splitter:hover,
 .flexlayout__splitter_drag {
-  background: var(--accent);
-  opacity: 0.4;
+  background: color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
+/* Name and path side by side, baselines aligned. */
+.flexlayout__tab_button_content:has(.tab-path) {
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+}
+
+/* Where the pane's terminal is, after its name, as Herdr's pane heads show
+   it: a shell's directory, a session's user@host. Muted and mono, and the
+   first thing to give way when the head is narrow. */
+.tab-path {
+  min-width: 0;
+  max-width: 320px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--grey-2);
+  font: 400 12px var(--font-mono);
 }
 
 /* Drag & drop placement indicators — kept faint so they hint at the drop

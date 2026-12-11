@@ -4,15 +4,19 @@ A local-first home for your projects and the agents working in them, with an
 SSH client beside it, for macOS and Windows. No cloud, no accounts, no
 telemetry.
 
-- **Spaces** (the main view): one per project folder, with its own tabs and
-  drag-and-drop layouts. The list shows each space's git branch, and every
+- **Spaces** (the main view): one per project folder, with its own tabs, each
+  tab split into panes of one terminal apiece, as in Herdr (Alt Shift = and
+  Alt Shift - split, Ctrl Tab moves between tabs). The list shows each
+  space's git branch, and every
   Claude Code session drawn as one line of stops, grouped by whether it is
   waiting for you, working, or idle.
 - **Hosts** (the second icon on the rail at the left): saved SSH hosts as
   cards by folder, as in Termius's vault, with pages beside them for port
   forwarding, known hosts and presets. Their sessions open in an area of
   their own, apart from the projects, behind a "Hosts" item at the head of
-  the tab strip. Snippets and Settings have their own places on the rail.
+  the tab strip, and a session's "Files" button opens its host's files
+  (SFTP) in a pane beside it. Snippets and Settings have their own places on
+  the rail.
 
 Built with **Tauri 2 + Rust**, **React + TypeScript + Zustand**, **xterm.js**,
 **FlexLayout**, and **SQLite**.
