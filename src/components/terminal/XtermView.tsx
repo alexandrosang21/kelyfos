@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Terminal } from "@xterm/xterm";
 import { FitAddon } from "@xterm/addon-fit";
 import { SearchAddon } from "@xterm/addon-search";
+import { Unicode11Addon } from "@xterm/addon-unicode11";
 import { WebLinksAddon } from "@xterm/addon-web-links";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { WebglAddon } from "@xterm/addon-webgl";
@@ -329,6 +330,17 @@ export function XtermView({ terminalId, connectionId, workspaceId, shell }: Prop
     const search = new SearchAddon();
     term.loadAddon(fit);
     term.loadAddon(search);
+    // Character widths by Unicode 11, not xterm's default Unicode 6 table, in
+    // which most emoji (📁, 🌿, ✅) are one cell wide. Every program that lays
+    // out a line measures them as two: Claude Code's status line through
+    // string-width, and on Windows ConPTY itself, which then repaints a
+    // changed line by moving the cursor to absolute columns. With the tables
+    // disagreeing, each emoji shifts the rest of its line one cell left, and
+    // those repaints land on the wrong characters: the "c smo(sport" garble
+    // in a status line. Unicode 11 is what VS Code's terminal uses.
+    // `allowProposedApi` above is what lets `unicode` be set.
+    term.loadAddon(new Unicode11Addon());
+    term.unicode.activeVersion = "11";
     // Without a handler the addon calls window.open, which in a webview is the
     // app opening a window of its own on whatever a program printed. Links go
     // to the system browser through the opener plugin instead, and only web
@@ -652,6 +664,41 @@ export function XtermView({ terminalId, connectionId, workspaceId, shell }: Prop
 
     host.addEventListener("click", onClick);
     return () => host.removeEventListener("click", onClick);
+  }, [terminalId]);
+
+  // Copy on select: a selection made with the mouse goes to the clipboard when
+  // the button comes up. Only then, not on xterm's onSelectionChange: that
+  // fires on every step of a drag and also for selections the app makes
+  // itself, the search addon's highlighted match among them, which would
+  // replace the clipboard each time the user searched.
+  //
+  // The mouseup is caught on the window, because a drag that ends outside the
+  // pane still made a selection here; `pressed` limits it to drags that began
+  // in this pane, so one terminal never copies another's. Window listeners run
+  // after xterm's own document-level mouseup, so the selection is final.
+  // The setting is read at release, so switching it needs no remount.
+  useEffect(() => {
+    const term = termRef.current;
+    const host = hostRef.current;
+    if (!term || !host) return;
+    let pressed = false;
+    const onDown = (e: MouseEvent) => {
+      pressed = e.button === 0;
+    };
+    const onUp = (e: MouseEvent) => {
+      if (!pressed || e.button !== 0) return;
+      pressed = false;
+      if (!useSettingsStore.getState().terminal.copyOnSelect) return;
+      if (!term.hasSelection()) return;
+      const text = term.getSelection();
+      if (text) navigator.clipboard.writeText(text).catch(() => {});
+    };
+    host.addEventListener("mousedown", onDown);
+    window.addEventListener("mouseup", onUp);
+    return () => {
+      host.removeEventListener("mousedown", onDown);
+      window.removeEventListener("mouseup", onUp);
+    };
   }, [terminalId]);
 
   // Apply live settings/theme changes to the existing terminal.
