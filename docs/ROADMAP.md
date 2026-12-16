@@ -53,9 +53,7 @@ own pull request.
 - **Sync**: hosts and snippets between computers through a folder you already
   sync, encrypted with a passphrase kept in the keychain.
 - **Mods**: stylesheets and scripts from a mods folder, scripts sandboxed in a
-  worker with declared permissions (docs/MODS.md). With `sidebar:write`, a mod
-  adds a section of its own to the Spaces list: it gives the rows, the app
-  draws them.
+  worker with declared permissions (docs/MODS.md).
 - **Agents talk to each other**: an MCP server (`kelyfos --mcp`) gives every
   Claude in a team `list_agents` and `send_message`; messages are queued and
   labelled like forwards and show in the team's timeline. Opt-in, from
@@ -69,11 +67,6 @@ own pull request.
 - **Import hosts** from PuTTY's saved sessions (Windows) and from a CSV file
   (Termius and most clients export one), previewed before anything is saved;
   passwords in a file are never imported.
-- **Export hosts** (hosts ⋯ menu) as a Kelyfos hosts file, with key files,
-  jump hosts, port forwards and startup commands, imported back from the same
-  menu with every startup command shown first; as an OpenSSH config (`ssh -F`
-  or `Include`); or as a CSV with Termius's columns. Passwords never leave the
-  keychain.
 - **Known hosts**: see the keys in `~/.ssh/known_hosts` with their fingerprints,
   find a host's keys even under hashed names, and remove stale ones (the old
   file is kept as known_hosts.old). From the hosts ⋯ menu, or "Host key…" on
@@ -117,6 +110,27 @@ own pull request.
 - **Connecting screen**: an ssh tab shows the route (this computer, any jump
   hosts, the server) until ssh prints something, so a password or host-key
   question is never covered.
+
+### 0.6.0
+
+- **Tabs of panes**, as in Herdr: a space is a row of tabs, each split into
+  panes of one terminal apiece, from the pane's buttons or the keyboard. An ssh
+  pane's "Files" button opens its host's files in a pane beside it. Saved
+  layouts convert the first time they are read.
+- **A terminal that draws properly**: Windows Terminal's console host ships
+  with the app, emoji take the width programs expect, local programs are told
+  of 24-bit colour, and selecting text copies it.
+- **Export hosts** (hosts ⋯ menu) as a Kelyfos hosts file, with key files,
+  jump hosts, port forwards and startup commands, imported back from the same
+  menu with every startup command shown first; as an OpenSSH config (`ssh -F`
+  or `Include`); or as a CSV with Termius's columns. Passwords never leave the
+  keychain.
+- **Agents nobody reports on** are "Open", not "Idle", with a hint on how to
+  connect Claude.
+- **Mods in the sidebar**: with `sidebar:write`, a mod adds a section of its own
+  to the Spaces list: it gives the rows, the app draws them. A mod with a
+  stylesheet asks before it is turned on.
+- **Import preview** lists the startup commands hosts carry.
 
 ## Next
 
