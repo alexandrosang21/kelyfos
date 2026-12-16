@@ -12,7 +12,7 @@ use serde::{Deserialize, Serialize};
 
 /// Permissions a mod can ask for. Anything else makes the mod unusable rather
 /// than quietly ignored, so a manifest cannot slip a new power past the prompt.
-pub const KNOWN_PERMISSIONS: &[&str] = &["agents:read", "agents:message", "spaces:read"];
+pub const KNOWN_PERMISSIONS: &[&str] = &["agents:read", "agents:message", "spaces:read", "sidebar:write"];
 
 /// The largest script or stylesheet read. A mod bigger than this is not the
 /// kind of small addition the API is for.
@@ -196,7 +196,7 @@ mod tests {
         let root = temp("list");
         let ok = root.join("hello");
         std::fs::create_dir_all(&ok).unwrap();
-        std::fs::write(ok.join("mod.json"), r#"{"name":"Hello","main":"main.js","permissions":["agents:read"]}"#).unwrap();
+        std::fs::write(ok.join("mod.json"), r#"{"name":"Hello","main":"main.js","permissions":["agents:read","sidebar:write"]}"#).unwrap();
         std::fs::write(ok.join("main.js"), "kelyfos.notify('hi')").unwrap();
 
         let greedy = root.join("greedy");

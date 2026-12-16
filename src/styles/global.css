@@ -5439,6 +5439,34 @@ textarea.agent-message {
   font-weight: 600;
 }
 
+/* A mod's section heading says it is a mod's, in the outline the permission
+   chips use: quiet, but always there, so a script's section titled "Agents"
+   cannot pass for the app's own. (A mod stylesheet can restyle it like
+   anything else; turning such a mod on says it changes the whole look.) */
+.mod-chip {
+  padding: 0 6px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 15px;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--grey);
+}
+
+/* A row without an onClick is information, not a control. */
+.sidebar-item.mod-item.static,
+.sidebar-item.mod-item.static:hover {
+  background: none;
+  cursor: default;
+}
+
+.sidebar-item.mod-item:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
 /* ---------- Broadcast ---------- */
 
 /* Loud on purpose: every tab that receives keys it was not typed in says so. */

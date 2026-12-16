@@ -56,7 +56,11 @@ export function ModsSettings() {
                   className={`switch${on ? " on" : ""}`}
                   disabled={!!m.error}
                   title={m.error ?? (on ? "Turn off" : "Turn on")}
-                  onClick={() => (on ? disable(m.id) : m.permissions.length ? setAsking(m) : enable(m.id, []))}
+                  // A stylesheet asks first too: it can restyle anything,
+                  // a mod section's "mod" mark included.
+                  onClick={() =>
+                    on ? disable(m.id) : m.permissions.length || m.hasStyle ? setAsking(m) : enable(m.id, [])
+                  }
                 />
               </div>
               {m.description && <div className="mod-desc">{m.description}</div>}
@@ -77,6 +81,7 @@ export function ModsSettings() {
                 <div className="mod-ask">
                   <strong>Allow "{m.name}" to:</strong>
                   <ul>
+                    {m.hasStyle && <li>Change how any part of Kelyfos looks, other mods' sections included</li>}
                     {m.permissions.map((p) => (
                       <li key={p}>{PERMISSION_TEXT[p] ?? p}</li>
                     ))}
