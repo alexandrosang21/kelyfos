@@ -176,11 +176,17 @@ function GearIcon() {
   );
 }
 
-/** Waiting first: it is the one group that stays stuck until somebody acts. */
+/**
+ * Waiting first: it is the one group that stays stuck until somebody acts.
+ * "Open" last: agents nobody reports on (see AgentGroup), present with their
+ * state unknown. Calling them "Idle" told the user a busy Claude was doing
+ * nothing.
+ */
 const AGENT_GROUPS: { group: AgentGroup | "pinned"; label: string }[] = [
   { group: "waiting", label: "Waiting for you" },
   { group: "working", label: "Working" },
   { group: "idle", label: "Idle" },
+  { group: "open", label: "Open" },
 ];
 
 /** One shared empty list for the pin selectors; see NO_ENTRIES in TeamPanel. */
@@ -241,6 +247,7 @@ export function Sidebar({ onOpenQuickSearch }: Props) {
     return () => window.clearInterval(timer);
   }, []);
   const claudeInstalled = useAgentsStore((s) => s.installed);
+  const hooksConnected = useAgentsStore((s) => s.hooksConnected);
   const wsSearch = useWorkspacesStore((s) => s.search);
   const setWsSearch = useWorkspacesStore((s) => s.setSearch);
   const openWorkspace = useWorkspacesStore((s) => s.open);
@@ -626,6 +633,18 @@ export function Sidebar({ onOpenQuickSearch }: Props) {
               {agentQuery ? "No matching agents" : "No Claude sessions running"}
             </div>
           )}
+          {/* Said where the missing states would be, once there is an agent
+              to miss them on. Connecting writes to the user's Claude settings,
+              so it is a button to the page that asks, not an action here.
+              Only where Claude Code is installed: an agent seen by its title
+              alone (Claude on a server) must not send a machine without it
+              to a page that can only say "not found". */}
+          {claudeInstalled && !hooksConnected && agentList.length > 0 && (
+            <button className="agent-hooks-hint" onClick={() => openSettings("claude")}>
+              Working and waiting show once Kelyfos is connected to Claude.
+              <span>Connect…</span>
+            </button>
+          )}
           {/* One line through every agent, each one a stop on it, grouped by
               what it needs from you. The line is drawn by .agent-line, so it
               runs unbroken from the first group to the last. */}
@@ -640,7 +659,14 @@ export function Sidebar({ onOpenQuickSearch }: Props) {
                 if (!list.length) return null;
                 return (
                   <Fragment key={group}>
-                    <div className="agent-group">
+                    <div
+                      className="agent-group"
+                      title={
+                        group === "open"
+                          ? "No state reported: Kelyfos is not connected to Claude, or this Claude started before it was, or runs on a server."
+                          : undefined
+                      }
+                    >
                       {label}
                       <span>{list.length}</span>
                     </div>

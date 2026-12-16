@@ -4421,6 +4421,36 @@ button.switch.on .switch-knob {
   margin-left: auto;
 }
 
+/* Under the Agents heading while Claude's hooks are not connected: why no
+   agent ever reads working or waiting, and the way to the page that fixes it. */
+.agent-hooks-hint {
+  display: block;
+  width: calc(100% - 16px);
+  margin: 0 8px 6px;
+  padding: 6px 8px;
+  background: none;
+  border: 0;
+  border-radius: var(--radius);
+  color: var(--grey);
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.45;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--dur-1) var(--ease), color var(--dur-1) var(--ease);
+}
+
+.agent-hooks-hint span {
+  margin-left: 4px;
+  color: var(--white);
+  font-weight: 600;
+}
+
+.agent-hooks-hint:hover {
+  background: var(--plat-2);
+  color: var(--white);
+}
+
 /* Agents as one line through every session, each one a stop on it: the line
    runs from the first group's node to the last stop, and a stop is the
    agent's state colour, haloed in the panel's grey so the line breaks around
@@ -4509,6 +4539,13 @@ button.switch.on .switch-knob {
 .station.idle .station-stop.idle,
 .station.idle .station-stop.connected {
   background: var(--status-connected);
+}
+
+/* "Open": present, state unknown, because no hook reports on it. Green there
+   would say "done", so it takes the live lamp a tab shows. */
+.station.open .station-stop.idle,
+.station.open .station-stop.connected {
+  background: var(--status-live);
 }
 
 /* Waiting for you: ringed, and the ring ripples out twice when the agent
