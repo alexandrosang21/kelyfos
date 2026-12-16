@@ -178,14 +178,15 @@ function GearIcon() {
 
 /**
  * Waiting first: it is the one group that stays stuck until somebody acts.
- * Without Claude's hooks nothing reports working or waiting, so every agent
- * lands in the last group, and calling it "Idle" told the user a busy Claude
- * was doing nothing. It is "Open" then: present, state unknown.
+ * "Open" last: agents nobody reports on (see AgentGroup), present with their
+ * state unknown. Calling them "Idle" told the user a busy Claude was doing
+ * nothing.
  */
-const agentGroups = (hooks: boolean): { group: AgentGroup | "pinned"; label: string }[] => [
+const AGENT_GROUPS: { group: AgentGroup | "pinned"; label: string }[] = [
   { group: "waiting", label: "Waiting for you" },
   { group: "working", label: "Working" },
-  { group: "idle", label: hooks ? "Idle" : "Open" },
+  { group: "idle", label: "Idle" },
+  { group: "open", label: "Open" },
 ];
 
 /** One shared empty list for the pin selectors; see NO_ENTRIES in TeamPanel. */
@@ -634,8 +635,11 @@ export function Sidebar({ onOpenQuickSearch }: Props) {
           )}
           {/* Said where the missing states would be, once there is an agent
               to miss them on. Connecting writes to the user's Claude settings,
-              so it is a button to the page that asks, not an action here. */}
-          {!hooksConnected && agentList.length > 0 && (
+              so it is a button to the page that asks, not an action here.
+              Only where Claude Code is installed: an agent seen by its title
+              alone (Claude on a server) must not send a machine without it
+              to a page that can only say "not found". */}
+          {claudeInstalled && !hooksConnected && agentList.length > 0 && (
             <button className="agent-hooks-hint" onClick={() => openSettings("claude")}>
               Working and waiting show once Kelyfos is connected to Claude.
               <span>Connect…</span>
@@ -645,8 +649,8 @@ export function Sidebar({ onOpenQuickSearch }: Props) {
               what it needs from you. The line is drawn by .agent-line, so it
               runs unbroken from the first group to the last. */}
           {shownAgents.length > 0 && (
-            <div className={`agent-line${hooksConnected ? "" : " no-hooks"}`}>
-              {[{ group: "pinned" as const, label: "Pinned" }, ...agentGroups(hooksConnected)].map(({ group, label }) => {
+            <div className="agent-line">
+              {[{ group: "pinned" as const, label: "Pinned" }, ...AGENT_GROUPS].map(({ group, label }) => {
                 const agentOrder = pinnedFirst(shownAgents, pinnedAgents, (r) => r.terminalId);
                 const list =
                   group === "pinned"
@@ -655,7 +659,14 @@ export function Sidebar({ onOpenQuickSearch }: Props) {
                 if (!list.length) return null;
                 return (
                   <Fragment key={group}>
-                    <div className="agent-group">
+                    <div
+                      className="agent-group"
+                      title={
+                        group === "open"
+                          ? "No state reported: Kelyfos is not connected to Claude, or this Claude started before it was, or runs on a server."
+                          : undefined
+                      }
+                    >
                       {label}
                       <span>{list.length}</span>
                     </div>

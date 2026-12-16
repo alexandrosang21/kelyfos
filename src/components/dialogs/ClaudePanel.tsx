@@ -29,8 +29,8 @@ export function ClaudePanel() {
     try {
       const h = await ipc.claudeHealth();
       setHealth(h);
-      // The agents list words its groups by this; see hooksConnected.
-      useAgentsStore.getState().setHooksConnected(h.connected);
+      // The agents list offers to connect by this; see hooksConnected.
+      useAgentsStore.getState().setHooksConnected(h);
     } catch (e) {
       setError(String(e));
     }

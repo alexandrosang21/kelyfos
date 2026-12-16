@@ -44,7 +44,15 @@ export function folderName(path: string) {
   return trimmed.split(/[\\/]/).pop() || trimmed;
 }
 
-export type AgentGroup = "working" | "waiting" | "idle";
+/**
+ * "open" is an agent nobody reports on: no hook event has named its session,
+ * so neither working nor waiting can ever reach it, and calling it idle would
+ * tell the user a busy Claude is doing nothing. That is every agent while the
+ * hooks are not connected, and also, with them connected, a Claude started
+ * before they were (Claude reads its hooks once, at start) or one running on
+ * a server over ssh, whose hooks cannot reach this machine.
+ */
+export type AgentGroup = "working" | "waiting" | "idle" | "open";
 
 export interface AgentRow {
   terminalId: string;
@@ -76,7 +84,10 @@ export function agentTitle(raw: string | undefined, fallback: string) {
  * Every terminal running Claude, in workspaces that are open (a closed one has
  * no sessions). Grouped by the dot `effectiveStatus` gives it, so the list can
  * never disagree with the tab: blocked on the user is "waiting", working is
- * "working", and everything else, a finished run included, is "idle".
+ * "working", and everything else, a finished run included, is "idle", or
+ * "open" for an agent whose session no hook has reported (see AgentGroup).
+ * A session id comes only from a hook event; the presence poller never sets
+ * one, so it is what tells a reported idle from an unknown.
  */
 export function agentRows(
   workspaces: Workspace[],
@@ -100,7 +111,13 @@ export function agentRows(
         place: spaceName(w),
         title: agentTitle(titles[t.id], t.title),
         group:
-          status === "ai_waiting" ? "waiting" : status === "ai_running" ? "working" : "idle",
+          status === "ai_waiting"
+            ? "waiting"
+            : status === "ai_running"
+              ? "working"
+              : signals.agents?.[t.id]?.sessionId
+                ? "idle"
+                : "open",
         status,
         tooltip: agentTooltip(
           signals.agents?.[t.id],
