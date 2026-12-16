@@ -10,6 +10,12 @@ loads a `conpty.dll` found there before the copy built into Windows, and that
 `conpty.dll` starts the `OpenConsole.exe` next to it. Nothing in Kelyfos names
 either file: delete them and every terminal falls back to the inbox ConPTY.
 
+Every open terminal runs that `OpenConsole.exe`, so it is in use for as long as
+any terminal is. `src-tauri/windows/hooks.nsh` makes the installer and the
+uninstaller close the app, then stop this folder's console hosts, before they
+touch the files: otherwise an update could fail to replace `OpenConsole.exe`,
+or skip it and leave the two files at different versions.
+
 Why bother: the inbox host changes only with Windows and runs years behind, and
 it rewrites each program's output into repaints of its own. Lines with emoji,
 status bars (Claude Code's) and full-screen programs came out torn. VS Code,

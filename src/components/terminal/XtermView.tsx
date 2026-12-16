@@ -677,26 +677,42 @@ export function XtermView({ terminalId, connectionId, workspaceId, shell }: Prop
   // in this pane, so one terminal never copies another's. Window listeners run
   // after xterm's own document-level mouseup, so the selection is final.
   // The setting is read at release, so switching it needs no remount.
+  //
+  // Only a press that changed the selection copies. A selection already there
+  // outlives clicks xterm does not treat as selecting: a click handed to an
+  // app tracking the mouse (vim with mouse=a, htop, tmux), one on the
+  // scrollbar, or the click after a search highlighted a match. Copying on
+  // `hasSelection()` alone put that old text back on the clipboard over
+  // whatever the user had copied since. xterm reports a mouse selection on
+  // its own mouseup, which runs before ours; the press is caught in the
+  // capture phase, before xterm's, so a double-click's word counts as this
+  // press's change and not the last one's.
   useEffect(() => {
     const term = termRef.current;
     const host = hostRef.current;
     if (!term || !host) return;
     let pressed = false;
+    let changed = false;
     const onDown = (e: MouseEvent) => {
       pressed = e.button === 0;
+      changed = false;
     };
+    const selection = term.onSelectionChange(() => {
+      if (pressed) changed = true;
+    });
     const onUp = (e: MouseEvent) => {
       if (!pressed || e.button !== 0) return;
       pressed = false;
-      if (!useSettingsStore.getState().terminal.copyOnSelect) return;
+      if (!changed || !useSettingsStore.getState().terminal.copyOnSelect) return;
       if (!term.hasSelection()) return;
       const text = term.getSelection();
       if (text) navigator.clipboard.writeText(text).catch(() => {});
     };
-    host.addEventListener("mousedown", onDown);
+    host.addEventListener("mousedown", onDown, true);
     window.addEventListener("mouseup", onUp);
     return () => {
-      host.removeEventListener("mousedown", onDown);
+      selection.dispose();
+      host.removeEventListener("mousedown", onDown, true);
       window.removeEventListener("mouseup", onUp);
     };
   }, [terminalId]);
