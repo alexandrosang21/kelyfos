@@ -112,8 +112,10 @@ interface ExportedTerminalLike {
   } | null;
 }
 
+// The file is untrusted: a task that is not an object, or a value that is not
+// text, must not stop the preview from showing the rest.
 const commandsOf = (tasks: StartupTask[] | undefined) =>
-  (tasks ?? []).flatMap((t) => (t.type === "command" ? [t.value] : []));
+  (Array.isArray(tasks) ? tasks : []).flatMap((t) => (t?.type === "command" ? [String(t.value)] : []));
 
 /**
  * What importing this backup would bring in, for the user to read first.
@@ -129,19 +131,22 @@ export function previewBackup(bundle: ParsedBackup): BackupPreview {
   const commands: PreviewCommand[] = [];
   const addHost = (c: ExportedTerminalLike["connection"]) => {
     if (!c?.host) return;
+    // A host's own startup commands are typed on the server every time it
+    // connects, from any tab: as much a script as a preset's, so listed too.
+    // Before the address check below, which only keeps the host list short:
+    // every entry is imported with its commands, so every one is shown, a
+    // second host at an address already listed included.
+    for (const command of commandsOf(c.startupTasks)) {
+      commands.push({ where: `Host "${c.name || c.host}"`, command });
+    }
     const address = `${c.username ?? ""}@${c.host}${c.port && c.port !== 22 ? `:${c.port}` : ""}`;
     if (hosts.some((h) => h.address === address)) return;
     hosts.push({
       name: c.name || c.host,
       address,
       keyPath: c.keyPath || null,
-      forwards: (c.forwards ?? []).map(forwardLabel),
+      forwards: (Array.isArray(c.forwards) ? c.forwards : []).map(forwardLabel),
     });
-    // A host's own startup commands are typed on the server every time it
-    // connects, from any tab: as much a script as a preset's, so listed too.
-    for (const command of commandsOf(c.startupTasks)) {
-      commands.push({ where: `Host "${c.name || c.host}"`, command });
-    }
   };
 
   for (const c of bundle.connections ?? []) addHost(c);
