@@ -44,8 +44,9 @@ app's internals. Before your code runs, the worker loses:
 
 All the script can use is the `kelyfos` object.
 
-Turning a mod on shows its permissions first. If a later version asks for more, the mod stays off
-until it is turned on again and the new permissions are reviewed.
+Turning a mod on shows its permissions first, and says so when it has a stylesheet: a stylesheet can
+change how any part of the app looks. If a later version asks for more, the mod stays off until it is
+turned on again and the new permissions are reviewed.
 
 ## The kelyfos object
 
@@ -79,23 +80,26 @@ draws it, in the app's own rows, so a section looks like the rest of the list an
 kelyfos.sidebar.set({
   title: "Deploys",
   items: [
-    { id: "prod", label: "Production", detail: "v1.4.2, 3m ago", status: "ok", onClick: () => kelyfos.notify("prod") },
-    { id: "staging", label: "Staging", detail: "deploying", status: "working", badge: "2" },
+    { label: "Production", detail: "v1.4.2, 3m ago", status: "ok", onClick: () => kelyfos.notify("prod") },
+    { label: "Staging", detail: "deploying", status: "working", badge: "2" },
   ],
 });
 ```
 
 - `title` heads the section, up to 40 characters; without one, the mod's name is used. The heading always
-  carries a small "mod" mark, so a section can never pass for one of the app's own lists.
+  carries a small "mod" mark, so your section cannot pass for one of the app's own lists. (A mod with a
+  stylesheet could hide it, like anything else on screen; that is why turning one on says what a
+  stylesheet can do.)
 - Each item has a `label` (80 characters) and may have a `detail` line (120), a `badge` (12, a small pill
   on the right) and a `status`, one of `"ok"`, `"working"`, `"waiting"`, `"error"`, `"idle"`, shown as the
   dot the app uses for that state. Anything else shows no dot.
 - `onClick` runs in your script when the row is clicked. A row without one is shown, but cannot be pressed.
-- `id` tells rows apart for clicks; it defaults to the row's position.
-- Up to 30 items; the rest are dropped. Text is shown as text, never as markup.
+- Up to 30 items; the rest are dropped, and so is an item without a label. Text is shown as text, never as
+  markup.
 
 Each `set` replaces the whole section, so call it again whenever your data changes; updates are drawn at
-most ten times a second. `clear()` removes the section. The section goes when the mod is turned off or the
+most ten times a second. A click that lands on the old rows in the moment before the new ones are drawn is
+ignored, so it never runs the handler of whatever row took that place. `clear()` removes the section. The section goes when the mod is turned off or the
 mods are reloaded. The panel's search field filters its rows like the rest of the list.
 
 ## Example: agent alerts

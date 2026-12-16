@@ -197,9 +197,12 @@ const MOD_STATUS_CLASS: Record<ModStatus, string> = {
 };
 
 /**
- * A mod's section: its title, marked "mod" so it can never pass for one of
- * the app's own lists, and its rows. The search field filters them like the
- * rest of the panel; a section with nothing matching drops out.
+ * A mod's section: its title, marked "mod" so a script cannot pass it off as
+ * one of the app's own lists, and its rows. (A mod that also has a stylesheet
+ * can restyle anything, the mark included; that is what "Changes how Kelyfos
+ * looks" grants, and why turning one on says so.) The search field filters
+ * the rows like the rest of the panel; a section with nothing matching drops
+ * out.
  */
 function ModSection({ section, query }: { section: ModSidebarSection; query: string }) {
   const click = useModsStore((s) => s.clickSidebarItem);
@@ -207,7 +210,7 @@ function ModSection({ section, query }: { section: ModSidebarSection; query: str
     ? section.items.filter((it) => `${it.label}\n${it.detail}`.toLowerCase().includes(query))
     : section.items;
   if (query && !items.length) return null;
-  const press = (id: string) => click(section.modId, id);
+  const press = (index: number) => click(section.modId, section.version, index);
   return (
     <>
       <div className="sidebar-section-title" title={`Added by the "${section.modName}" mod`}>
@@ -217,19 +220,19 @@ function ModSection({ section, query }: { section: ModSidebarSection; query: str
         </span>
       </div>
       {items.length === 0 && <div className="sidebar-item sidebar-empty">Nothing here yet</div>}
-      {items.map((it, i) => (
+      {items.map((it) => (
         <div
-          key={`${i}:${it.id}`}
+          key={it.index}
           className={`sidebar-item agent-item mod-item${it.clickable ? "" : " static"}`}
           role={it.clickable ? "button" : undefined}
           tabIndex={it.clickable ? 0 : undefined}
-          onClick={it.clickable ? () => press(it.id) : undefined}
+          onClick={it.clickable ? () => press(it.index) : undefined}
           onKeyDown={
             it.clickable
               ? (e) => {
                   if (e.key === "Enter" || e.key === " ") {
                     e.preventDefault();
-                    press(it.id);
+                    press(it.index);
                   }
                 }
               : undefined

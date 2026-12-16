@@ -5106,8 +5106,9 @@ textarea.agent-message {
 }
 
 /* A mod's section heading says it is a mod's, in the outline the permission
-   chips use: quiet, but always there, so a section titled "Agents" cannot pass
-   for the app's own. */
+   chips use: quiet, but always there, so a script's section titled "Agents"
+   cannot pass for the app's own. (A mod stylesheet can restyle it like
+   anything else; turning such a mod on says it changes the whole look.) */
 .mod-chip {
   padding: 0 6px;
   border: 1px solid var(--border);

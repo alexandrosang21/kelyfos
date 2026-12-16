@@ -53,7 +53,9 @@ export const MOD_STATUSES = ["ok", "working", "waiting", "error", "idle"] as con
 export type ModStatus = (typeof MOD_STATUSES)[number];
 
 export interface ModSidebarItem {
-  id: string;
+  /** Its position in the list the mod gave, which is how a click finds its
+   *  handler again; rows dropped by the page keep the others' positions. */
+  index: number;
   label: string;
   detail: string;
   status: ModStatus | null;
@@ -66,6 +68,9 @@ export interface ModSidebarItem {
 export interface ModSidebarSection {
   modId: string;
   modName: string;
+  /** The worker's count of set() calls, sent back with a click so a click on
+   *  rows already replaced is ignored. */
+  version: number;
   title: string;
   items: ModSidebarItem[];
 }
@@ -82,7 +87,7 @@ interface ModsState {
   enable: (id: string, permissions: string[]) => void;
   disable: (id: string) => void;
   runCommand: (modId: string, commandId: string) => void;
-  clickSidebarItem: (modId: string, itemId: string) => void;
+  clickSidebarItem: (modId: string, version: number, index: number) => void;
   dismissToast: (id: string) => void;
 }
 
@@ -133,7 +138,8 @@ const BOOTSTRAP = `"use strict";
   const pending = new Map();
   const commands = new Map();
   const events = new Map();
-  const clicks = new Map();
+  let clicks = [];
+  let sidebarVersion = 0;
   let seq = 0;
   const call = (op, args) => new Promise((resolve, reject) => {
     const id = ++seq;
@@ -156,24 +162,29 @@ const BOOTSTRAP = `"use strict";
     } else if (m.kind === "event") {
       for (const h of events.get(m.name) || []) Promise.resolve().then(() => h(m.payload)).catch(report);
     } else if (m.kind === "sidebar") {
-      const run = clicks.get(m.id);
-      if (run) Promise.resolve().then(run).catch(report);
+      // Only a click on the rows now on screen: the page redraws a moment
+      // after set(), and a click on the old rows in between must not run
+      // whatever now sits at that position.
+      const run = m.version === sidebarVersion ? clicks[m.index] : null;
+      if (typeof run === "function") Promise.resolve().then(run).catch(report);
     }
   };
   // A row's onClick stays here, in the worker: only the row's data crosses
-  // to the page, and a click comes back as its id.
+  // to the page, and a click comes back as the section's version and the
+  // row's position in the list given to set(). Positions, not the mod's own
+  // ids, so two rows with one id, or an id the page had to cut, still each
+  // run their own handler.
   const opt = (v) => (v === undefined || v === null ? "" : String(v));
   const setSidebar = (section) => {
     section = section || {};
-    clicks.clear();
-    const items = (Array.isArray(section.items) ? section.items : []).map((it, i) => {
+    sidebarVersion++;
+    const list = Array.isArray(section.items) ? section.items : [];
+    clicks = list.map((it) => (it && typeof it.onClick === "function" ? it.onClick : null));
+    const items = list.map((it) => {
       it = it || {};
-      const id = it.id === undefined || it.id === null ? String(i) : String(it.id);
-      const clickable = typeof it.onClick === "function";
-      if (clickable) clicks.set(id, it.onClick);
-      return { id, label: opt(it.label), detail: opt(it.detail), status: opt(it.status), badge: opt(it.badge), clickable };
+      return { label: opt(it.label), detail: opt(it.detail), status: opt(it.status), badge: opt(it.badge), clickable: typeof it.onClick === "function" };
     });
-    return call("sidebar.set", { title: opt(section.title), items });
+    return call("sidebar.set", { version: sidebarVersion, title: opt(section.title), items });
   };
   const kelyfos = Object.freeze({
     notify: (text) => call("notify", { text: String(text) }),
@@ -197,7 +208,8 @@ const BOOTSTRAP = `"use strict";
     sidebar: Object.freeze({
       set: setSidebar,
       clear: () => {
-        clicks.clear();
+        sidebarVersion++;
+        clicks = [];
         return call("sidebar.clear", {});
       },
     }),
@@ -271,7 +283,7 @@ function sidebarItem(raw: unknown, index: number): ModSidebarItem {
   const o = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
   const status = field(o.status, 16) as ModStatus;
   return {
-    id: field(o.id, 100) || String(index),
+    index,
     label: field(o.label, 80),
     detail: field(o.detail, 120),
     status: MOD_STATUSES.includes(status) ? status : null,
@@ -351,7 +363,8 @@ function handleCall(r: Running, msg: { id: number; op: string; args: Record<stri
         .slice(0, MAX_SIDEBAR_ITEMS)
         .map(sidebarItem)
         .filter((it) => it.label);
-      queueSection(r.info.id, { modId: r.info.id, modName: r.info.name, title: field(args.title, 40), items });
+      const version = Number.isSafeInteger(args.version) ? (args.version as number) : 0;
+      queueSection(r.info.id, { modId: r.info.id, modName: r.info.name, version, title: field(args.title, 40), items });
       return reply(true);
     }
     case "sidebar.clear":
@@ -474,8 +487,8 @@ export const useModsStore = create<ModsState>((set, get) => ({
     running.get(modId)?.worker?.postMessage({ kind: "command", id: commandId });
   },
 
-  clickSidebarItem: (modId, itemId) => {
-    running.get(modId)?.worker?.postMessage({ kind: "sidebar", id: itemId });
+  clickSidebarItem: (modId, version, index) => {
+    running.get(modId)?.worker?.postMessage({ kind: "sidebar", version, index });
   },
 
   dismissToast: (id) => set({ toasts: get().toasts.filter((t) => t.id !== id) }),
