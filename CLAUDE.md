@@ -142,9 +142,14 @@ Two independent signals feed the agent side, both optional:
 - `src/stores/*` — Zustand, one per domain. Every store calls `ipc.*`; components
   do not invoke directly. Boot order lives in `App.tsx`: settings → connections /
   presets / workspaces → `restoreSession()`.
-- `src/components/layout/WorkspaceView.tsx` — hosts one FlexLayout `Model` per
-  workspace, persisted verbatim into `workspaces.layout` and saved debounced
-  (500 ms) through `useWorkspacesStore.saveLayout`.
+- `src/components/layout/WorkspaceView.tsx` — a workspace is a row of tabs
+  (`PaneTabStrip`), and each tab one FlexLayout `Model` whose tabsets hold
+  exactly one terminal or Files view, drawn as the pane's head. Every tab stays
+  mounted, hidden: unmounting a terminal closes its PTY, which is also why a
+  pane never moves between tabs. Saved as `{ kind: "pane-tabs", active, tabs }`
+  into `workspaces.layout`, debounced (500 ms) through
+  `useWorkspacesStore.saveLayout`; `lib/paneTabs.ts` reads it and converts the
+  older one-model layout on first read.
 - Spaces and the hosts area are both rows of `workspaces`, told apart by
   `kind` ("space" | "hosts"); the UI says "space" where the code says
   workspace. `useWorkspacesStore.mode` follows the active one's kind, so

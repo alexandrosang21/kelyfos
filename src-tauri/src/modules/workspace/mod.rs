@@ -392,6 +392,22 @@ mod tests {
         assert_eq!(l, layout());
     }
 
+    /// Layouts saved as tabs of panes (src/lib/paneTabs.ts) nest one
+    /// FlexLayout model per tab. Their terminals are remapped all the same,
+    /// and a tab's own id, which names no terminal, is left alone.
+    #[test]
+    fn remaps_terminals_inside_tabs_of_panes() {
+        let mut l = json!({
+            "kind": "pane-tabs",
+            "active": "t1",
+            "tabs": [{ "id": "t1", "layout": layout() }],
+        });
+        remap_tab_ids(&mut l, &ids(&[("t1", "new-1")]));
+        assert_eq!(l["tabs"][0]["id"], "t1", "a tab of panes is not a terminal");
+        assert_eq!(l["active"], "t1");
+        assert_eq!(l["tabs"][0]["layout"]["layout"]["children"][0]["children"][0]["id"], "new-1");
+    }
+
     #[test]
     fn tabs_without_a_terminal_keep_their_id() {
         let mut l = layout();

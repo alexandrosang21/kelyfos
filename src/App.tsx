@@ -21,6 +21,7 @@ import { TooltipHost } from "./components/common/Tooltip";
 import { defaultTerminalSettings } from "./lib/themes";
 import { checkForUpdate } from "./lib/updater";
 import { getWorkspace } from "./lib/workspaceHandles";
+import { splitDirection } from "./lib/splitKeys";
 import { useAgentsStore } from "./stores/agents";
 import { useConnectionsStore } from "./stores/connections";
 import { usePresetsStore } from "./stores/presets";
@@ -63,6 +64,64 @@ function useTerminalZoom() {
       if (next !== terminal.fontSize) setTerminal({ fontSize: next });
     };
 
+    window.addEventListener("keydown", onKeyDown, true);
+    return () => window.removeEventListener("keydown", onKeyDown, true);
+  }, []);
+}
+
+/**
+ * Split the focused pane to the right or downwards, with the keys in
+ * lib/splitKeys (they differ on a Mac). Only for the terminals: not while a
+ * dialog is open (the split would land behind it) and not from a text field,
+ * whose keys are its own. xterm's own input is a textarea too, so it is let
+ * through by its class.
+ */
+function useSplitHotkeys() {
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const direction = splitDirection(e);
+      if (!direction) return;
+      if (document.querySelector('[role="dialog"]')) return;
+      const target = e.target as HTMLElement | null;
+      const typing =
+        target instanceof HTMLInputElement ||
+        (target instanceof HTMLTextAreaElement && !target.classList.contains("xterm-helper-textarea")) ||
+        target?.isContentEditable;
+      if (typing) return;
+      e.preventDefault();
+      e.stopPropagation();
+      getWorkspace(useWorkspacesStore.getState().activeId)?.splitActive(direction);
+    };
+    window.addEventListener("keydown", onKeyDown, true);
+    return () => window.removeEventListener("keydown", onKeyDown, true);
+  }, []);
+}
+
+/**
+ * Ctrl+Tab and Ctrl+Shift+Tab step through the active workspace's tabs, as in
+ * Windows Terminal and every browser; Ctrl+PageDown/PageUp do the same, as in
+ * VS Code's terminal. A shell gets nothing it would miss: terminals send a
+ * plain Tab for Ctrl+Tab, and Ctrl+PageUp/Down reach almost no program.
+ */
+function useTabHotkeys() {
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (!e.ctrlKey || e.altKey || e.metaKey) return;
+      const step =
+        e.key === "Tab"
+          ? e.shiftKey
+            ? -1
+            : 1
+          : !e.shiftKey && e.key === "PageDown"
+            ? 1
+            : !e.shiftKey && e.key === "PageUp"
+              ? -1
+              : 0;
+      if (!step) return;
+      e.preventDefault();
+      e.stopPropagation();
+      getWorkspace(useWorkspacesStore.getState().activeId)?.cycleTab(step);
+    };
     window.addEventListener("keydown", onKeyDown, true);
     return () => window.removeEventListener("keydown", onKeyDown, true);
   }, []);
@@ -134,6 +193,8 @@ function App() {
 
   useTerminalZoom();
   useCloseTerminalHotkey();
+  useSplitHotkeys();
+  useTabHotkeys();
   useNoNativeContextMenu();
   useQuickSearchHotkey(useCallback(() => setQuickSearchOpen(true), []));
 
