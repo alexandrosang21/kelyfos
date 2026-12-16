@@ -6,7 +6,7 @@ telemetry.
 
 - **Spaces** (the main view): one per project folder, with its own tabs, each
   tab split into panes of one terminal apiece, as in Herdr (Alt Shift = and
-  Alt Shift - split, Ctrl Tab moves between tabs). The list shows each
+  Alt Shift - split, ⌘D and ⌘⇧D on a Mac; Ctrl Tab moves between tabs). The list shows each
   space's git branch, and every
   Claude Code session drawn as one line of stops, grouped by whether it is
   waiting for you, working, or idle.

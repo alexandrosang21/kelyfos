@@ -12,6 +12,7 @@ import { getDraggedConnection, isConnectionDrag } from "../../lib/dragConnection
 import { getDraggedPreset, isPresetDrag } from "../../lib/dragPreset";
 import { ipc } from "../../lib/ipc";
 import { openConnectionTerminal, openHostFiles } from "../../lib/openConnection";
+import { SPLIT_KEYS } from "../../lib/splitKeys";
 import {
   PANE_GLOBAL_ATTRS,
   readSavedPanes,
@@ -163,8 +164,14 @@ export function WorkspaceView({ workspace, visible }: Props) {
   tabsRef.current = tabs;
   const activeRef = useRef(activeTab);
   activeRef.current = activeTab;
-  /** Set by a split: where the next terminal goes instead of a tab of its own. */
-  const placementRef = useRef<Placement | null>(null);
+  /**
+   * Set by a split: where a terminal goes instead of a tab of its own, keyed
+   * by the id it is being created with (`files:<connection id>` for a Files
+   * pane, whose id the store makes). Keyed, not one slot: with one slot, two
+   * splits in a row, or any terminal arriving while a split's save was still
+   * pending, took each other's place, and one split became a tab.
+   */
+  const placementsRef = useRef(new Map<string, Placement>());
 
   const persist = () =>
     saveLayout(workspace.id, {
@@ -253,23 +260,24 @@ export function WorkspaceView({ workspace, visible }: Props) {
       list = kept;
     }
 
-    const missing: { json: IJsonTabNode; filesOf?: string }[] = [];
+    const missing: { json: IJsonTabNode; key: string; filesOf?: string }[] = [];
     const placed = (id: string) => list.some((t) => t.model.getNodeById(id));
     for (const t of terminals) {
       if (!placed(t.id))
-        missing.push({ json: { type: "tab", id: t.id, name: tabName(t), component: "terminal" } });
+        missing.push({ json: { type: "tab", id: t.id, name: tabName(t), component: "terminal" }, key: t.id });
     }
     for (const f of fileTabs) {
       if (!placed(f.id))
         missing.push({
           json: { type: "tab", id: f.id, name: filesTabName(f.connectionId), component: "files" },
+          key: `files:${f.connectionId}`,
           filesOf: f.connectionId,
         });
     }
 
-    for (const { json, filesOf } of missing) {
-      const placement = placementRef.current;
-      placementRef.current = null;
+    for (const { json, key, filesOf } of missing) {
+      const placement = placementsRef.current.get(key);
+      placementsRef.current.delete(key);
       let into: PaneTab | undefined;
       let paneId: string | undefined;
       let dock = DockLocation.RIGHT;
@@ -378,8 +386,7 @@ export function WorkspaceView({ workspace, visible }: Props) {
    * `fromTerminalId` is currently in; when that can't be read (or there is no
    * terminal to inherit from) the shell opens in the space's folder or ~.
    */
-  const openLocalTerminal = async (fromTerminalId?: string) => {
-    const id = crypto.randomUUID();
+  const openLocalTerminal = async (fromTerminalId?: string, id: string = crypto.randomUUID()) => {
     if (fromTerminalId) {
       // Where the shell says it is first: PowerShell's cd never reaches the
       // process, so asking the process would open the new pane where the old
@@ -433,26 +440,21 @@ export function WorkspaceView({ workspace, visible }: Props) {
     const selectedId = pane.getSelectedNode()?.getId();
     const dock = direction === "right" ? DockLocation.RIGHT : DockLocation.BOTTOM;
     const placement = { tabId: tab.id, paneId: pane.getId(), dock };
+    const id = crypto.randomUUID();
+    const unplace = () => placementsRef.current.delete(id);
     if (isHostsArea) {
       const host = hostOf(selectedId);
       if (!host) return;
-      placementRef.current = placement;
-      createTerminalForConnection(host, crypto.randomUUID()).catch(() => {
-        placementRef.current = null;
-      });
+      placementsRef.current.set(id, placement);
+      createTerminalForConnection(host, id).catch(unplace);
       return;
     }
-    placementRef.current = placement;
-    openLocalTerminal(selectedId).catch(() => {
-      placementRef.current = null;
-    });
+    placementsRef.current.set(id, placement);
+    openLocalTerminal(selectedId, id).catch(unplace);
   };
 
   /** A new tab: the ＋ at the end of the strip, Ctrl+T's equivalent. */
-  const newTab = (fromTerminalId?: string) => {
-    placementRef.current = null;
-    return openLocalTerminal(fromTerminalId);
-  };
+  const newTab = (fromTerminalId?: string) => openLocalTerminal(fromTerminalId);
 
   /**
    * A pane's "Files" button: the host's files in a pane beside this one, or
@@ -466,10 +468,9 @@ export function WorkspaceView({ workspace, visible }: Props) {
       focusTerminal(open.id);
       return;
     }
-    placementRef.current = { tabId, paneId, dock: DockLocation.RIGHT };
-    openHostFiles(host).catch(() => {
-      placementRef.current = null;
-    });
+    const key = `files:${host.id}`;
+    placementsRef.current.set(key, { tabId, paneId, dock: DockLocation.RIGHT });
+    openHostFiles(host).catch(() => placementsRef.current.delete(key));
   };
 
   // The hosts page, laid over these sessions below their tab strip.
@@ -496,7 +497,6 @@ export function WorkspaceView({ workspace, visible }: Props) {
         // Always a new session: the ＋ is a request for another tab, unlike a
         // click on the host itself, which goes to the one already open.
         onClick: () => {
-          placementRef.current = null;
           createTerminalForConnection(c, crypto.randomUUID());
         },
       });
@@ -551,7 +551,6 @@ export function WorkspaceView({ workspace, visible }: Props) {
   const dropAsNewTab = (event: React.DragEvent<HTMLElement>) => {
     event.preventDefault();
     setDropTarget(false);
-    placementRef.current = null;
     draggedItem(event.dataTransfer)?.create(crypto.randomUUID());
   };
 
@@ -883,7 +882,7 @@ export function WorkspaceView({ workspace, visible }: Props) {
             <button
               key="split-right"
               className="tabset-btn pane-split"
-              title="Split right (Alt Shift =)"
+              title={`Split right (${SPLIT_KEYS.right})`}
               aria-label="Split right"
               onClick={() => splitPane("right", tab.id, node.getId())}
             >
@@ -892,7 +891,7 @@ export function WorkspaceView({ workspace, visible }: Props) {
             <button
               key="split-down"
               className="tabset-btn pane-split"
-              title="Split down (Alt Shift -)"
+              title={`Split down (${SPLIT_KEYS.down})`}
               aria-label="Split down"
               onClick={() => splitPane("down", tab.id, node.getId())}
             >

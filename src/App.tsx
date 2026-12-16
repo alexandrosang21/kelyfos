@@ -21,6 +21,7 @@ import { TooltipHost } from "./components/common/Tooltip";
 import { defaultTerminalSettings } from "./lib/themes";
 import { checkForUpdate } from "./lib/updater";
 import { getWorkspace } from "./lib/workspaceHandles";
+import { splitDirection } from "./lib/splitKeys";
 import { useAgentsStore } from "./stores/agents";
 import { useConnectionsStore } from "./stores/connections";
 import { usePresetsStore } from "./stores/presets";
@@ -69,19 +70,24 @@ function useTerminalZoom() {
 }
 
 /**
- * Alt+Shift+= splits the focused pane to the right, Alt+Shift+- splits it
- * downwards: Windows Terminal's keys, so they are already in the hands of the
- * people most likely to want them. Matched on `code`, the physical key, since
- * the character those keys type differs by layout (and Option on a Mac turns
- * them into ± and —). Neither combination means anything to a shell, so
- * taking them costs nothing.
+ * Split the focused pane to the right or downwards, with the keys in
+ * lib/splitKeys (they differ on a Mac). Only for the terminals: not while a
+ * dialog is open (the split would land behind it) and not from a text field,
+ * whose keys are its own. xterm's own input is a textarea too, so it is let
+ * through by its class.
  */
 function useSplitHotkeys() {
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (!e.altKey || !e.shiftKey || e.ctrlKey || e.metaKey) return;
-      const direction = e.code === "Equal" ? "right" : e.code === "Minus" ? "down" : null;
+      const direction = splitDirection(e);
       if (!direction) return;
+      if (document.querySelector('[role="dialog"]')) return;
+      const target = e.target as HTMLElement | null;
+      const typing =
+        target instanceof HTMLInputElement ||
+        (target instanceof HTMLTextAreaElement && !target.classList.contains("xterm-helper-textarea")) ||
+        target?.isContentEditable;
+      if (typing) return;
       e.preventDefault();
       e.stopPropagation();
       getWorkspace(useWorkspacesStore.getState().activeId)?.splitActive(direction);
