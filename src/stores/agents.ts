@@ -2,7 +2,7 @@ import { listen } from "@tauri-apps/api/event";
 import { create } from "zustand";
 import { ipc } from "../lib/ipc";
 import type { FinishedMap, Heuristic } from "../lib/agentStatus";
-import type { AgentSnapshot } from "../lib/types";
+import type { AgentSnapshot, ClaudeHealth } from "../lib/types";
 import { useTerminalsStore } from "./terminals";
 
 interface AgentsState {
@@ -18,6 +18,14 @@ interface AgentsState {
   finished: FinishedMap;
   /** Whether Claude Code exists on this machine, checked once at boot. */
   installed: boolean;
+  /**
+   * Whether Kelyfos's hooks can report at all (hooksReady). Without them
+   * nothing reports working or waiting, and the agents list says how to
+   * connect them. Kept in step by the Agents settings page, which is where
+   * they are connected.
+   */
+  hooksConnected: boolean;
+  setHooksConnected: (health: ClaudeHealth) => void;
   load: () => Promise<void>;
   subscribe: () => Promise<() => void>;
   setTitleHint: (terminalId: string, title: string) => void;
@@ -35,6 +43,21 @@ interface AgentsState {
 const CLAUDE_TITLE = /claude/i;
 
 /**
+ * Hooks that can deliver: listed in Claude's settings (`connected` means
+ * only that), with the shim they run in place and the pipe or socket it
+ * writes to listening. Any one missing and no event ever arrives, however
+ * the settings file reads.
+ */
+export const hooksReady = (h: ClaudeHealth) => h.connected && h.shimInstalled && h.socketListening;
+
+/**
+ * Bumped by every setHooksConnected. load() asks Claude for its health at
+ * boot, which is slow (it runs `claude --version`), and must not put back an
+ * answer older than one the Agents page has stored since.
+ */
+let hooksSeq = 0;
+
+/**
  * What Claude Code is doing in each terminal, kept apart from the PTY's own
  * status rather than folded into it. The two describe different things — the
  * shell's connection and the agent's work — and one field holding both would
@@ -47,22 +70,29 @@ export const useAgentsStore = create<AgentsState>((set, get) => ({
   since: {},
   finished: {},
   installed: false,
+  hooksConnected: false,
+  setHooksConnected: (health) => {
+    hooksSeq++;
+    set({ hooksConnected: hooksReady(health) });
+  },
 
   load: async () => {
-    try {
-      const [list, health] = await Promise.all([
-        ipc.claudeStates(),
-        ipc.claudeHealth(),
-      ]);
+    const seq = hooksSeq;
+    // Apart, so one failing does not drop the other. No agent state is a
+    // perfectly ordinary condition, not an error worth surfacing: most users
+    // will never have Claude Code installed.
+    const [states, health] = await Promise.allSettled([ipc.claudeStates(), ipc.claudeHealth()]);
+    if (states.status === "fulfilled") {
+      const list = states.value;
       set({
         byTerminal: Object.fromEntries(list.map((a) => [a.terminalId, a])),
         // Seen first now: the phase may be older, but there is no telling.
         since: Object.fromEntries(list.map((a) => [a.terminalId, Date.now()])),
-        installed: health.installed,
       });
-    } catch {
-      // No agent state is a perfectly ordinary condition, not an error worth
-      // surfacing: most users will never have Claude Code installed.
+    }
+    if (health.status === "fulfilled") {
+      set({ installed: health.value.installed });
+      if (seq === hooksSeq) set({ hooksConnected: hooksReady(health.value) });
     }
   },
 

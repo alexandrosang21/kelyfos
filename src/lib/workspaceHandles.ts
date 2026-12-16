@@ -1,22 +1,32 @@
 /**
  * Each mounted WorkspaceView publishes a handle here so code outside the
  * FlexLayout tree (the quick search palette) can act on a workspace's grid —
- * the model itself is local to the view and never leaves it.
+ * the tabs and their models are local to the view and never leave it.
  */
 export interface WorkspaceHandle {
-  /** Select the tab of a terminal and make its tabset the active one. */
+  /** Bring forward the tab a terminal is in and focus its pane. */
   focusTerminal: (terminalId: string) => void;
-  /** Open a local terminal in the currently focused pane. */
+  /** Open a local terminal in a new tab, where the focused pane is. */
   openTerminal: () => void;
   /**
-   * Close the terminal selected in the focused pane. Returns false when the
+   * Close the terminal in the focused pane. Returns false when the
    * workspace has nothing to close, so the caller can tell "closed one" from
    * "there was none" — Cmd+W must do nothing rather than fall through.
    */
   closeActiveTerminal: () => boolean;
-  /** The terminal selected in the focused pane, if any. */
+  /** The terminal in the focused pane, if any. */
   activeTerminal: () => string | null;
+  /** The next tab (1) or the previous one (-1), wrapping round. */
+  cycleTab: (step: 1 | -1) => void;
+  /**
+   * Open a new pane beside the focused one ("right") or under it ("down"),
+   * in the same tab, holding a terminal like the one there: the same
+   * directory in a space, the same host in the hosts area.
+   */
+  splitActive: (direction: SplitDirection) => void;
 }
+
+export type SplitDirection = "right" | "down";
 
 const handles = new Map<string, WorkspaceHandle>();
 

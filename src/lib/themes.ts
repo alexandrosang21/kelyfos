@@ -296,6 +296,12 @@ export interface TerminalSettings {
    * not rewrite.
    */
   highlightOutput: boolean;
+  /**
+   * Put a mouse selection on the clipboard the moment the button is released,
+   * as Herdr, PuTTY and most Linux terminals do. On by default because people
+   * coming from those reach for it first; Ctrl/Cmd+C copies either way.
+   */
+  copyOnSelect: boolean;
   fontFamily: string;
   fontSize: number;
   /** xterm FontWeight: "normal" | "bold" | 100–900. */
@@ -324,6 +330,7 @@ export const defaultTerminalSettings: TerminalSettings = {
   defaultKeyPath: "",
   shellIntegration: true,
   highlightOutput: true,
+  copyOnSelect: true,
   fontFamily: "Consolas, 'Cascadia Mono', Menlo, monospace",
   fontSize: 13,
   fontWeight: 400,

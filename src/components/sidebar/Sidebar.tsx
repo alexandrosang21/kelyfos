@@ -23,6 +23,7 @@ import {
   type AgentRow,
 } from "../../lib/spaces";
 import { useBranches } from "../../lib/useBranches";
+import { useModsStore, type ModSidebarSection, type ModStatus } from "../../lib/mods";
 import { getWorkspace, whenWorkspaceReady } from "../../lib/workspaceHandles";
 import { useSnippetsStore } from "../../stores/snippets";
 import { useAgentMessagesStore } from "../../stores/agentMessages";
@@ -177,15 +178,86 @@ function GearIcon() {
   );
 }
 
-/** Waiting first: it is the one group that stays stuck until somebody acts. */
+/**
+ * Waiting first: it is the one group that stays stuck until somebody acts.
+ * "Open" last: agents nobody reports on (see AgentGroup), present with their
+ * state unknown. Calling them "Idle" told the user a busy Claude was doing
+ * nothing.
+ */
 const AGENT_GROUPS: { group: AgentGroup | "pinned"; label: string }[] = [
   { group: "waiting", label: "Waiting for you" },
   { group: "working", label: "Working" },
   { group: "idle", label: "Idle" },
+  { group: "open", label: "Open" },
 ];
 
 /** One shared empty list for the pin selectors; see NO_ENTRIES in TeamPanel. */
 const NO_PINS: string[] = [];
+
+/** A mod's row state, drawn as the dot the app already uses for it. */
+const MOD_STATUS_CLASS: Record<ModStatus, string> = {
+  ok: "connected",
+  working: "ai_running",
+  waiting: "ai_waiting",
+  error: "error",
+  idle: "idle",
+};
+
+/**
+ * A mod's section: its title, marked "mod" so a script cannot pass it off as
+ * one of the app's own lists, and its rows. (A mod that also has a stylesheet
+ * can restyle anything, the mark included; that is what "Changes how Kelyfos
+ * looks" grants, and why turning one on says so.) The search field filters
+ * the rows like the rest of the panel; a section with nothing matching drops
+ * out.
+ */
+function ModSection({ section, query }: { section: ModSidebarSection; query: string }) {
+  const click = useModsStore((s) => s.clickSidebarItem);
+  const items = query
+    ? section.items.filter((it) => `${it.label}\n${it.detail}`.toLowerCase().includes(query))
+    : section.items;
+  if (query && !items.length) return null;
+  const press = (index: number) => click(section.modId, section.version, index);
+  return (
+    <>
+      <div className="sidebar-section-title" title={`Added by the "${section.modName}" mod`}>
+        <span className="section-label">
+          {section.title || section.modName}
+          <span className="mod-chip">mod</span>
+        </span>
+      </div>
+      {items.length === 0 && <div className="sidebar-item sidebar-empty">Nothing here yet</div>}
+      {items.map((it) => (
+        <div
+          key={it.index}
+          className={`sidebar-item agent-item mod-item${it.clickable ? "" : " static"}`}
+          role={it.clickable ? "button" : undefined}
+          tabIndex={it.clickable ? 0 : undefined}
+          onClick={it.clickable ? () => press(it.index) : undefined}
+          onKeyDown={
+            it.clickable
+              ? (e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    press(it.index);
+                  }
+                }
+              : undefined
+          }
+          title={[it.label, it.detail].filter(Boolean).join("\n")}
+        >
+          {/* No state: the list's neutral bullet, so every label lines up. */}
+          {it.status ? <span className={`status-dot ${MOD_STATUS_CLASS[it.status]}`} /> : <span className="dot" />}
+          <span className="host-text">
+            <span className="item-name">{it.label}</span>
+            {it.detail && <span className="host-address">{it.detail}</span>}
+          </span>
+          {it.badge && <span className="item-sub">{it.badge}</span>}
+        </div>
+      ))}
+    </>
+  );
+}
 
 /** Statuses worth a dot on the other mode's switch: something over there is
  *  waiting to be looked at. */
@@ -242,6 +314,7 @@ export function Sidebar({ onOpenQuickSearch }: Props) {
     return () => window.clearInterval(timer);
   }, []);
   const claudeInstalled = useAgentsStore((s) => s.installed);
+  const hooksConnected = useAgentsStore((s) => s.hooksConnected);
   const wsSearch = useWorkspacesStore((s) => s.search);
   const setWsSearch = useWorkspacesStore((s) => s.setSearch);
   const openWorkspace = useWorkspacesStore((s) => s.open);
@@ -286,6 +359,7 @@ export function Sidebar({ onOpenQuickSearch }: Props) {
   const pinnedSpaces = useSettingsStore((s) => s.ui.pinnedSpaces ?? NO_PINS);
   const pinnedAgents = useSettingsStore((s) => s.ui.pinnedAgents ?? NO_PINS);
   const teams = useTeamsStore((s) => s.teams);
+  const modSections = useModsStore((s) => s.sections);
   const removeTeam = useTeamsStore((s) => s.remove);
   const [editTeam, setEditTeam] = useState<Team | null>(null);
   const [creatingTeam, setCreatingTeam] = useState(false);
@@ -630,6 +704,18 @@ export function Sidebar({ onOpenQuickSearch }: Props) {
               {agentQuery ? "No matching agents" : "No Claude sessions running"}
             </div>
           )}
+          {/* Said where the missing states would be, once there is an agent
+              to miss them on. Connecting writes to the user's Claude settings,
+              so it is a button to the page that asks, not an action here.
+              Only where Claude Code is installed: an agent seen by its title
+              alone (Claude on a server) must not send a machine without it
+              to a page that can only say "not found". */}
+          {claudeInstalled && !hooksConnected && agentList.length > 0 && (
+            <button className="agent-hooks-hint" onClick={() => openSettings("claude")}>
+              Working and waiting show once Kelyfos is connected to Claude.
+              <span>Connect…</span>
+            </button>
+          )}
           {/* One line through every agent, each one a stop on it, grouped by
               what it needs from you. The line is drawn by .agent-line, so it
               runs unbroken from the first group to the last. */}
@@ -644,7 +730,14 @@ export function Sidebar({ onOpenQuickSearch }: Props) {
                 if (!list.length) return null;
                 return (
                   <Fragment key={group}>
-                    <div className="agent-group">
+                    <div
+                      className="agent-group"
+                      title={
+                        group === "open"
+                          ? "No state reported: Kelyfos is not connected to Claude, or this Claude started before it was, or runs on a server."
+                          : undefined
+                      }
+                    >
                       {label}
                       <span>{list.length}</span>
                     </div>
@@ -724,6 +817,12 @@ export function Sidebar({ onOpenQuickSearch }: Props) {
           })}
         </>
       )}
+
+      {/* Mods last: the user's own spaces and agents keep the top of the
+          list, whatever is installed. */}
+      {modSections.map((s) => (
+        <ModSection key={s.modId} section={s} query={agentQuery} />
+      ))}
     </>
   );
 

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { ipc } from "../../lib/ipc";
 import { STAT_GROUPS, STAT_PILLS } from "../../lib/statsPills";
 import type { ClaudeHealth, ClaudeTestResult } from "../../lib/types";
+import { useAgentsStore } from "../../stores/agents";
 import { useSettingsStore } from "../../stores/settings";
 import { SettingRow, SettingsGroup, StatusText, Switch } from "../settings/parts";
 import { CheckIcon, CrossIcon } from "../common/icons";
@@ -26,7 +27,10 @@ export function ClaudePanel() {
 
   const refresh = useCallback(async () => {
     try {
-      setHealth(await ipc.claudeHealth());
+      const h = await ipc.claudeHealth();
+      setHealth(h);
+      // The agents list offers to connect by this; see hooksConnected.
+      useAgentsStore.getState().setHooksConnected(h);
     } catch (e) {
       setError(String(e));
     }

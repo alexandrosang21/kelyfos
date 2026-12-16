@@ -140,3 +140,33 @@ export const FolderIcon = (p: Props) => (
     <path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2.5h7a2 2 0 0 1 2 2v7.5a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z" />
   </Glyph>
 );
+
+/** A pane with a second one beside it: split to the right. */
+export const SplitRightIcon = (p: Props) => (
+  <Glyph {...p}>
+    <rect x="3.5" y="4.5" width="17" height="15" rx="2.5" />
+    <path d="M12 4.5v15" />
+  </Glyph>
+);
+
+/** A pane with a second one under it: split downwards. */
+export const SplitDownIcon = (p: Props) => (
+  <Glyph {...p}>
+    <rect x="3.5" y="4.5" width="17" height="15" rx="2.5" />
+    <path d="M3.5 12h17" />
+  </Glyph>
+);
+
+/** Corners pulled outwards: let one pane fill its tab. */
+export const MaximizeIcon = (p: Props) => (
+  <Glyph {...p}>
+    <path d="M14.5 4.5h5v5M9.5 19.5h-5v-5M19.5 4.5 14 10M4.5 19.5 10 14" />
+  </Glyph>
+);
+
+/** Corners drawn back in: put the panes back side by side. */
+export const RestoreIcon = (p: Props) => (
+  <Glyph {...p}>
+    <path d="M19.5 9.5h-5v-5M4.5 14.5h5v5M14.5 9.5l5-5M9.5 14.5l-5 5" />
+  </Glyph>
+);
