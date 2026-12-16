@@ -1,16 +1,30 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 
-import { fromCsv, fromPutty, type CsvImport, type ImportCandidate } from "../../lib/hostImport";
+import {
+  fromCsv,
+  fromKelyfosFile,
+  fromPutty,
+  startupCommands,
+  type CsvImport,
+  type ImportCandidate,
+} from "../../lib/hostImport";
 import { noAutoAssist } from "../../lib/inputProps";
 import { ipc } from "../../lib/ipc";
 import { findSavedHost } from "../../lib/openConnection";
+import type { Connection } from "../../lib/types";
 import { emptyConnection, useConnectionsStore } from "../../stores/connections";
 import { Modal } from "../common/Modal";
 
 interface Props {
-  source: "putty" | "csv";
+  source: "putty" | "csv" | "kelyfos";
   onClose: () => void;
 }
+
+const TITLES: Record<Props["source"], string> = {
+  putty: "Import from PuTTY",
+  csv: "Import from a CSV file",
+  kelyfos: "Import from a Kelyfos hosts file",
+};
 
 const FIELD_LABELS: Record<string, string> = {
   name: "name",
@@ -65,7 +79,14 @@ export function HostImportDialog({ source, onClose }: Props) {
     setError("");
     setCsv(null);
     setCandidates(null);
-    const result = fromCsv(await file.text());
+    const text = await file.text();
+    if (source === "kelyfos") {
+      const result = fromKelyfosFile(text);
+      if ("error" in result) setError(result.error);
+      else offer(result.candidates);
+      return;
+    }
+    const result = fromCsv(text);
     if ("error" in result) {
       setError(result.error);
       return;
@@ -94,24 +115,55 @@ export function HostImportDialog({ source, onClose }: Props) {
   const runImport = async () => {
     setImporting(true);
     const failed: Record<string, string> = {};
+    // A file's host ids are the other computer's: each one maps to the host
+    // it is here, a host already saved included, so a jump host reference can
+    // be pointed at the right one once everything is in.
+    const here = new Map<string, string>();
+    const withJump: [Connection, Connection][] = [];
+    for (const { c, saved } of rows) {
+      if (c.full && saved) here.set(c.full.id, saved.id);
+    }
     // One at a time, as the ssh config import does: the backend checks each
     // host, and one it refuses must not take the others down with it.
     for (const { c, username, saved } of rows) {
       if (!username || saved || !selected.has(c.key)) continue;
       try {
-        await save({
-          ...emptyConnection(),
+        const base = c.full
+          ? {
+              ...emptyConnection(),
+              description: c.full.description ?? "",
+              authMethod: c.full.authMethod,
+              forwards: c.full.forwards ?? [],
+              startupTasks: c.full.startupTasks ?? [],
+            }
+          : { ...emptyConnection(), authMethod: c.keyPath ? ("key" as const) : ("password" as const) };
+        const savedHere = await save({
+          ...base,
           name: c.name,
           host: c.host,
           port: c.port,
           username,
           folder: c.folder || folder.trim(),
           tags: c.tags,
-          authMethod: c.keyPath ? "key" : "password",
           keyPath: c.keyPath,
         });
+        if (c.full) {
+          here.set(c.full.id, savedHere.id);
+          if (c.full.jumpHostId) withJump.push([c.full, savedHere]);
+        }
       } catch (e) {
         failed[c.key] = String(e);
+      }
+    }
+    // Then the jump hosts. One that is neither in the file nor saved here is
+    // left off, and that host connects directly, as Settings → Import does.
+    for (const [from, savedHere] of withJump) {
+      const jump = from.jumpHostId ? here.get(from.jumpHostId) : undefined;
+      if (!jump) continue;
+      try {
+        await save({ ...savedHere, jumpHostId: jump });
+      } catch (e) {
+        failed[rows.find((r) => r.c.full?.id === from.id)?.c.key ?? from.id] = `Saved, but not its jump host: ${String(e)}`;
       }
     }
     setImporting(false);
@@ -123,36 +175,44 @@ export function HostImportDialog({ source, onClose }: Props) {
     setSelected(new Set(Object.keys(failed)));
   };
 
-  const count = rows.filter((r) => r.username && !r.saved && selected.has(r.c.key)).length;
+  const importable = rows.filter((r) => r.username && !r.saved && selected.has(r.c.key));
+  const count = importable.length;
   const missingUser = rows.some((r) => !r.c.username);
+  // Commands a ticked host would type on the server each time it connects:
+  // importing them is running them, so the button says the user trusts it.
+  const runsCommands = importable.some((r) => startupCommands(r.c).length > 0);
 
   return (
     <Modal
-      title={source === "putty" ? "Import from PuTTY" : "Import from a CSV file"}
+      title={TITLES[source]}
       onClose={onClose}
       width={560}
       footer={
         <>
           <button className="btn" onClick={onClose}>Cancel</button>
           <button className="btn primary" disabled={count === 0 || importing} onClick={runImport}>
-            {importing ? "Importing…" : `Import ${count} host${count === 1 ? "" : "s"}`}
+            {importing
+              ? "Importing…"
+              : `${runsCommands ? "I trust this file, import" : "Import"} ${count} host${count === 1 ? "" : "s"}`}
           </button>
         </>
       }
     >
-      {source === "csv" && (
+      {source !== "putty" && (
         <>
           <span className="hint">
-            A CSV export from Termius or another client. Columns are recognised by
-            their header (Label or Name, Hostname or IP, Port, Username, Group,
-            Tags). Passwords in the file are not imported.
+            {source === "csv"
+              ? "A CSV export from Termius or another client. Columns are recognised by their header (Label or Name, Hostname or IP, Port, Username, Group, Tags). Passwords in the file are not imported."
+              : "A file made with Export hosts on another computer, or a Kelyfos settings backup (only its hosts are taken here). Key files, jump hosts, port forwards and startup commands come with each host; passwords are never in it."}
           </span>
           <div className="form-inline" style={{ marginTop: 10 }}>
-            <button className="btn" onClick={() => fileInput.current?.click()}>Choose a CSV file…</button>
+            <button className="btn" onClick={() => fileInput.current?.click()}>
+              {source === "csv" ? "Choose a CSV file…" : "Choose a Kelyfos hosts file…"}
+            </button>
             <input
               ref={fileInput}
               type="file"
-              accept=".csv,text/csv"
+              accept={source === "csv" ? ".csv,text/csv" : ".json,application/json"}
               hidden
               onChange={(e) => {
                 const f = e.target.files?.[0];
@@ -205,7 +265,16 @@ export function HostImportDialog({ source, onClose }: Props) {
                       {c.tags.length > 0 && ` · ${c.tags.join(", ")}`}
                       {saved && ` · already saved as ${saved.name}`}
                     </span>
+                    {c.keyPath && c.full && <span className="hint">Key file: {c.keyPath}</span>}
                     {c.note && <span className="hint">{c.note}</span>}
+                    {startupCommands(c).length > 0 && (
+                      <span className="import-commands">
+                        <span className="hint">Types on the server each time it connects:</span>
+                        {startupCommands(c).map((cmd, i) => (
+                          <code key={i} className="preview-command">{cmd}</code>
+                        ))}
+                      </span>
+                    )}
                     {failures[c.key] && <span className="import-error">{failures[c.key]}</span>}
                   </span>
                 </label>

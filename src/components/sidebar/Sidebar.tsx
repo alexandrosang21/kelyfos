@@ -42,6 +42,7 @@ import { ScrollArea } from "../common/ScrollArea";
 import { SnippetDialog } from "../dialogs/SnippetDialog";
 import { SshConfigImportDialog } from "../dialogs/SshConfigImportDialog";
 import { HostImportDialog } from "../dialogs/HostImportDialog";
+import { HostExportDialog } from "../dialogs/HostExportDialog";
 import { WorkspaceDialog } from "../dialogs/WorkspaceDialog";
 import { SettingsNav } from "../settings/SettingsView";
 import { useShellPanel, useShellStore, type ShellPanel } from "../../stores/shell";
@@ -272,7 +273,8 @@ export function Sidebar({ onOpenQuickSearch }: Props) {
   const editHost = useShellStore((s) => s.editHost);
   const hostMenu = useHostMenu();
   const [importingConfig, setImportingConfig] = useState(false);
-  const [importing, setImporting] = useState<"putty" | "csv" | null>(null);
+  const [importing, setImporting] = useState<"putty" | "csv" | "kelyfos" | null>(null);
+  const [exportingHosts, setExportingHosts] = useState(false);
   // Hosts mode's panel lists its pages, and shows only while one is in
   // front: a session gets the whole width, as in Termius.
   const hostsInFront = useHostsPageInFront();
@@ -490,6 +492,8 @@ export function Sidebar({ onOpenQuickSearch }: Props) {
           ? [{ label: "Import from PuTTY…", onClick: () => setImporting("putty") }]
           : []),
         { label: "Import from a CSV file (Termius…)…", onClick: () => setImporting("csv") },
+        { label: "Import from a Kelyfos hosts file…", onClick: () => setImporting("kelyfos") },
+        { label: "Export hosts…", onClick: () => setExportingHosts(true) },
         { separator: true, label: "" },
         { label: "Default SSH key and shell…", onClick: () => openSettings("terminal") },
         { label: "Backup and restore…", onClick: () => openSettings("advanced") },
@@ -789,6 +793,7 @@ export function Sidebar({ onOpenQuickSearch }: Props) {
       )}
       {importingConfig && <SshConfigImportDialog onClose={() => setImportingConfig(false)} />}
       {importing && <HostImportDialog source={importing} onClose={() => setImporting(null)} />}
+      {exportingHosts && <HostExportDialog onClose={() => setExportingHosts(false)} />}
       {hostMenu.overlays}
       {(creatingTeam || editTeam) && (
         <TeamDialog

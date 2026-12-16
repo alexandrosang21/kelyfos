@@ -8,7 +8,15 @@
  * columns were understood. Passwords are never imported, even when a file has
  * them: Kelyfos keeps passwords only in the system keychain, per host, saved
  * by the user (Edit host).
+ *
+ * Also a Kelyfos hosts file (lib/hostExport), which carries everything,
+ * startup commands included: those are typed into the server each time the
+ * host connects, so the preview lists every one of them.
  */
+
+import { parseBackup } from "./backup";
+import { forwardLabel } from "./hosts";
+import type { Connection } from "./types";
 
 export interface ImportCandidate {
   key: string;
@@ -22,6 +30,12 @@ export interface ImportCandidate {
   keyPath: string | null;
   /** Something the user should know about this row. */
   note: string | null;
+  /**
+   * The host as a Kelyfos hosts file holds it (fromKelyfosFile), saved with
+   * everything it carries. Its id and jump host id are the other computer's:
+   * an import maps them to the hosts they become here.
+   */
+  full?: Connection;
 }
 
 /** RFC 4180-ish: quoted fields, doubled quotes, commas and newlines in quotes. */
@@ -110,7 +124,10 @@ export function fromCsv(text: string): CsvImport | { error: string } {
       error: `No column for the address was found. The header row reads: ${rows[0].join(", ")}. Name it Hostname, Host or IP.`,
     };
   }
-  const cell = (r: string[], f: string) => (index[f] !== undefined ? (r[index[f]] ?? "").trim() : "");
+  // An apostrophe before = + - @ is the spreadsheet formula guard (our own
+  // export writes it, see csvCell), not part of the value.
+  const cell = (r: string[], f: string) =>
+    (index[f] !== undefined ? (r[index[f]] ?? "").trim() : "").replace(/^'(?=[=+\-@])/, "");
   let skipped = 0;
   let hadPasswords = false;
   const candidates: ImportCandidate[] = [];
@@ -147,6 +164,50 @@ export function fromCsv(text: string): CsvImport | { error: string } {
   });
   return { candidates, understood, skipped, hadPasswords };
 }
+
+/**
+ * The hosts in a Kelyfos hosts file, or in a full Kelyfos backup (only its
+ * hosts are taken here; Settings → Import restores the rest). Each row says
+ * what it would bring besides an address: its jump host, the ports it opens
+ * and, verbatim, the commands it types on connecting.
+ */
+export function fromKelyfosFile(text: string): { candidates: ImportCandidate[] } | { error: string } {
+  let hosts: Connection[];
+  try {
+    hosts = parseBackup(text).connections ?? [];
+  } catch (e) {
+    return { error: e instanceof Error ? e.message : String(e) };
+  }
+  if (!Array.isArray(hosts) || hosts.length === 0) return { error: "The file has no hosts in it." };
+  const byId = new Map(hosts.map((c) => [c.id, c]));
+  const candidates = hosts
+    .filter((c) => c && typeof c.host === "string" && c.host)
+    .map((c, i) => {
+      const jump = c.jumpHostId ? byId.get(c.jumpHostId) : undefined;
+      const notes = [
+        jump ? `Connects through ${jump.name || jump.host}.` : "",
+        c.jumpHostId && !jump ? "Its jump host is not in the file, so it will connect directly." : "",
+        (c.forwards ?? []).length ? `Opens ports when it connects: ${(c.forwards ?? []).map(forwardLabel).join(", ")}.` : "",
+      ].filter(Boolean);
+      return {
+        key: `kelyfos-${i}`,
+        name: c.name || c.host,
+        host: c.host,
+        port: Number(c.port) || 22,
+        username: c.username || null,
+        folder: c.folder ?? "",
+        tags: Array.isArray(c.tags) ? c.tags : [],
+        keyPath: c.authMethod === "key" ? c.keyPath ?? null : null,
+        note: notes.join(" ") || null,
+        full: c,
+      };
+    });
+  return { candidates };
+}
+
+/** The commands a host from a file types when it connects, for the preview. */
+export const startupCommands = (c: ImportCandidate) =>
+  (c.full?.startupTasks ?? []).flatMap((t) => (t.type === "command" ? [t.value] : []));
 
 export interface PuttySession {
   name: string;

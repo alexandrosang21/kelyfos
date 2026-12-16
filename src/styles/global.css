@@ -1707,6 +1707,15 @@ textarea.snippet-command {
   font-weight: 600;
 }
 
+/* A host from a Kelyfos file that types commands on connecting: each shown
+   whole, in the same blocks the settings import preview uses. */
+.import-commands {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-top: 4px;
+}
+
 .import-error {
   color: var(--status-error);
   font-size: 12px;
