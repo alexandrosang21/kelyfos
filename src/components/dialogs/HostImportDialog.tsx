@@ -4,6 +4,7 @@ import {
   fromCsv,
   fromKelyfosFile,
   fromPutty,
+  sameHost,
   startupCommands,
   type CsvImport,
   type ImportCandidate,
@@ -18,6 +19,19 @@ import { Modal } from "../common/Modal";
 interface Props {
   source: "putty" | "csv" | "kelyfos";
   onClose: () => void;
+}
+
+/**
+ * The saved host a row already is, if any. A row from a Kelyfos file must
+ * match on key and jump host too (sameHost): it stands in for that row in
+ * other hosts' jump references, so an address alone could re-route them.
+ */
+function matchSaved(c: ImportCandidate, username: string, saved: Connection[], fileHosts: Connection[]) {
+  if (c.full) {
+    const file = { ...c.full, username };
+    return saved.find((s) => sameHost(s, saved, file, fileHosts));
+  }
+  return findSavedHost({ host: c.host, port: c.port, username }, saved);
 }
 
 const TITLES: Record<Props["source"], string> = {
@@ -58,12 +72,9 @@ export function HostImportDialog({ source, onClose }: Props) {
   const offer = (list: ImportCandidate[]) => {
     setCandidates(list);
     const saved = useConnectionsStore.getState().connections;
+    const fileHosts = list.flatMap((c) => (c.full ? [c.full] : []));
     setSelected(
-      new Set(
-        list
-          .filter((c) => !(c.username && findSavedHost({ host: c.host, port: c.port, username: c.username }, saved)))
-          .map((c) => c.key),
-      ),
+      new Set(list.filter((c) => !(c.username && matchSaved(c, c.username, saved, fileHosts))).map((c) => c.key)),
     );
   };
 
@@ -95,15 +106,32 @@ export function HostImportDialog({ source, onClose }: Props) {
     offer(result.candidates);
   };
 
-  const rows = useMemo(
-    () =>
-      (candidates ?? []).map((c) => {
-        const username = c.username ?? (fallbackUser.trim() || null);
-        const saved = username ? findSavedHost({ host: c.host, port: c.port, username }, connections) : undefined;
-        return { c, username, saved };
-      }),
-    [candidates, fallbackUser, connections],
-  );
+  const rows = useMemo(() => {
+    const fileHosts = (candidates ?? []).flatMap((c) => (c.full ? [c.full] : []));
+    return (candidates ?? []).map((c) => {
+      const username = c.username ?? (fallbackUser.trim() || null);
+      const saved = username ? matchSaved(c, username, connections, fileHosts) : undefined;
+      return { c, username, saved };
+    });
+  }, [candidates, fallbackUser, connections]);
+
+  // The jump hosts a ticked host from a Kelyfos file goes through, and theirs:
+  // imported with it whether ticked or not, as Export pulls them in, since
+  // without them it would quietly connect directly. One already saved here
+  // ends the walk: the reference goes to that one.
+  const required = useMemo(() => {
+    const byFileId = new Map(rows.flatMap((r) => (r.c.full ? [[r.c.full.id, r] as const] : [])));
+    const out = new Set<string>();
+    for (const r of rows) {
+      if (!r.c.full || !r.username || r.saved || !selected.has(r.c.key)) continue;
+      let jump = r.c.full.jumpHostId ? byFileId.get(r.c.full.jumpHostId) : undefined;
+      while (jump && !jump.saved && jump.username && !out.has(jump.c.key) && jump !== r) {
+        out.add(jump.c.key);
+        jump = jump.c.full?.jumpHostId ? byFileId.get(jump.c.full.jumpHostId) : undefined;
+      }
+    }
+    return out;
+  }, [rows, selected]);
 
   const toggle = (key: string) => {
     const next = new Set(selected);
@@ -112,21 +140,28 @@ export function HostImportDialog({ source, onClose }: Props) {
     setSelected(next);
   };
 
+  const importable = rows.filter(
+    (r) => r.username && !r.saved && (selected.has(r.c.key) || required.has(r.c.key)),
+  );
+
   const runImport = async () => {
     setImporting(true);
     const failed: Record<string, string> = {};
+    // Saved, but not as asked: said on the row, and not ticked again, since a
+    // second run would save a second copy.
+    const partly: Record<string, string> = {};
     // A file's host ids are the other computer's: each one maps to the host
     // it is here, a host already saved included, so a jump host reference can
     // be pointed at the right one once everything is in.
     const here = new Map<string, string>();
-    const withJump: [Connection, Connection][] = [];
+    const withJump: [ImportCandidate, Connection][] = [];
     for (const { c, saved } of rows) {
       if (c.full && saved) here.set(c.full.id, saved.id);
     }
     // One at a time, as the ssh config import does: the backend checks each
     // host, and one it refuses must not take the others down with it.
-    for (const { c, username, saved } of rows) {
-      if (!username || saved || !selected.has(c.key)) continue;
+    for (const { c, username } of importable) {
+      if (!username) continue;
       try {
         const base = c.full
           ? {
@@ -149,33 +184,41 @@ export function HostImportDialog({ source, onClose }: Props) {
         });
         if (c.full) {
           here.set(c.full.id, savedHere.id);
-          if (c.full.jumpHostId) withJump.push([c.full, savedHere]);
+          if (c.full.jumpHostId) withJump.push([c, savedHere]);
         }
       } catch (e) {
         failed[c.key] = String(e);
       }
     }
-    // Then the jump hosts. One that is neither in the file nor saved here is
-    // left off, and that host connects directly, as Settings → Import does.
-    for (const [from, savedHere] of withJump) {
+    // Then the jump hosts. One the file never had is left off, and that host
+    // connects directly, as its row said and as Settings → Import does. One
+    // the file had but that did not go in (the backend refused it) is said on
+    // the dependent's row, so it does not quietly skip its bastion.
+    const inFile = new Set(rows.flatMap((r) => (r.c.full ? [r.c.full.id] : [])));
+    for (const [c, savedHere] of withJump) {
+      const from = c.full!;
       const jump = from.jumpHostId ? here.get(from.jumpHostId) : undefined;
-      if (!jump) continue;
+      if (!jump) {
+        if (from.jumpHostId && inFile.has(from.jumpHostId)) {
+          partly[c.key] = "Saved, but its jump host could not be imported, so for now it connects directly. Set one in Edit host.";
+        }
+        continue;
+      }
       try {
         await save({ ...savedHere, jumpHostId: jump });
       } catch (e) {
-        failed[rows.find((r) => r.c.full?.id === from.id)?.c.key ?? from.id] = `Saved, but not its jump host: ${String(e)}`;
+        partly[c.key] = `Saved, but not its jump host: ${String(e)}`;
       }
     }
     setImporting(false);
-    if (Object.keys(failed).length === 0) {
+    if (Object.keys(failed).length === 0 && Object.keys(partly).length === 0) {
       onClose();
       return;
     }
-    setFailures(failed);
+    setFailures({ ...partly, ...failed });
     setSelected(new Set(Object.keys(failed)));
   };
 
-  const importable = rows.filter((r) => r.username && !r.saved && selected.has(r.c.key));
   const count = importable.length;
   const missingUser = rows.some((r) => !r.c.username);
   // Commands a ticked host would type on the server each time it connects:
@@ -246,12 +289,13 @@ export function HostImportDialog({ source, onClose }: Props) {
           <div className="import-list">
             {rows.map(({ c, username, saved }) => {
               const disabled = !username || Boolean(saved);
+              const pulledIn = !disabled && !selected.has(c.key) && required.has(c.key);
               return (
                 <label key={c.key} className={`import-row${disabled ? " disabled" : ""}`}>
                   <input
                     type="checkbox"
-                    disabled={disabled}
-                    checked={!disabled && selected.has(c.key)}
+                    disabled={disabled || pulledIn}
+                    checked={!disabled && (selected.has(c.key) || pulledIn)}
                     onChange={() => toggle(c.key)}
                   />
                   <span className="import-row-text">
@@ -264,6 +308,7 @@ export function HostImportDialog({ source, onClose }: Props) {
                       {c.folder && ` · ${c.folder}`}
                       {c.tags.length > 0 && ` · ${c.tags.join(", ")}`}
                       {saved && ` · already saved as ${saved.name}`}
+                      {pulledIn && " · included: a ticked host connects through it"}
                     </span>
                     {c.keyPath && c.full && <span className="hint">Key file: {c.keyPath}</span>}
                     {c.note && <span className="hint">{c.note}</span>}

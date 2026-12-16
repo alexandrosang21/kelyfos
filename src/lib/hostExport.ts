@@ -112,12 +112,22 @@ const hopSpec = (c: Connection) =>
 /** A comment line, kept to one line whatever the text holds. */
 const comment = (s: string) => `# ${s.replace(/[\r\n]+/g, " ")}`;
 
+/**
+ * An address with no dot or colon is most likely an alias from an ssh config
+ * (Import from ssh config saves hosts that way, and Kelyfos then runs
+ * `ssh user@alias`). Such a host is written under that alias with no
+ * HostName: a HostName equal to the alias, in a file Included at the top of
+ * ~/.ssh/config, would win over the user's own HostName for it, since ssh
+ * takes the first value it reads.
+ */
+const isBareName = (host: string) => /^[\p{L}\p{N}_-]+$/u.test(host);
+
 export function toSshConfig(hosts: Connection[], all: Connection[], now = new Date()) {
   // Unique aliases, in the order given: a second "web" becomes "web-2".
   const aliases = new Map<string, string>();
   const used = new Set<string>();
   for (const c of hosts) {
-    const base = aliasOf(c);
+    const base = isBareName(c.host) ? c.host : aliasOf(c);
     let alias = base;
     for (let n = 2; used.has(alias.toLowerCase()); n++) alias = `${base}-${n}`;
     used.add(alias.toLowerCase());
@@ -128,7 +138,8 @@ export function toSshConfig(hosts: Connection[], all: Connection[], now = new Da
   const lines = [
     comment(`Hosts exported from Kelyfos on ${now.toISOString().slice(0, 10)}.`),
     comment("Passwords are not included. Each Host below is the name to type after ssh."),
-    comment("An address that is itself an alias from another ssh config needs that file too."),
+    comment("A host saved by its alias from an ssh config is written under that alias, with"),
+    comment("no HostName, so your own config still says where it goes."),
   ];
   for (const c of hosts) {
     lines.push("");
@@ -140,8 +151,11 @@ export function toSshConfig(hosts: Connection[], all: Connection[], now = new Da
     for (const t of c.startupTasks) {
       if (t.type === "command") lines.push(comment(`Kelyfos startup command: ${t.value}`));
     }
-    lines.push(`Host ${aliases.get(c.id)}`);
-    lines.push(`    HostName ${configValue(c.host)}`);
+    const alias = aliases.get(c.id)!;
+    lines.push(`Host ${alias}`);
+    // Already the name ssh connects to: a HostName would only override an
+    // ssh config that resolves it (see isBareName).
+    if (alias.toLowerCase() !== c.host.toLowerCase()) lines.push(`    HostName ${configValue(c.host)}`);
     lines.push(`    User ${configValue(c.username)}`);
     if (c.port !== 22) lines.push(`    Port ${c.port}`);
     if (c.authMethod === "key" && c.keyPath) lines.push(`    IdentityFile ${configValue(c.keyPath, true)}`);
