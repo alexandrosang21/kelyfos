@@ -108,6 +108,7 @@ interface ExportedTerminalLike {
     username?: string;
     keyPath?: string | null;
     forwards?: PortForward[];
+    startupTasks?: StartupTask[];
   } | null;
 }
 
@@ -136,6 +137,11 @@ export function previewBackup(bundle: ParsedBackup): BackupPreview {
       keyPath: c.keyPath || null,
       forwards: (c.forwards ?? []).map(forwardLabel),
     });
+    // A host's own startup commands are typed on the server every time it
+    // connects, from any tab: as much a script as a preset's, so listed too.
+    for (const command of commandsOf(c.startupTasks)) {
+      commands.push({ where: `Host "${c.name || c.host}"`, command });
+    }
   };
 
   for (const c of bundle.connections ?? []) addHost(c);
