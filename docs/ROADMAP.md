@@ -69,6 +69,11 @@ own pull request.
 - **Import hosts** from PuTTY's saved sessions (Windows) and from a CSV file
   (Termius and most clients export one), previewed before anything is saved;
   passwords in a file are never imported.
+- **Export hosts** (hosts ⋯ menu) as a Kelyfos hosts file, with key files,
+  jump hosts, port forwards and startup commands, imported back from the same
+  menu with every startup command shown first; as an OpenSSH config (`ssh -F`
+  or `Include`); or as a CSV with Termius's columns. Passwords never leave the
+  keychain.
 - **Known hosts**: see the keys in `~/.ssh/known_hosts` with their fingerprints,
   find a host's keys even under hashed names, and remove stale ones (the old
   file is kept as known_hosts.old). From the hosts ⋯ menu, or "Host key…" on

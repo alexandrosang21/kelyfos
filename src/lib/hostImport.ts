@@ -8,7 +8,15 @@
  * columns were understood. Passwords are never imported, even when a file has
  * them: Kelyfos keeps passwords only in the system keychain, per host, saved
  * by the user (Edit host).
+ *
+ * Also a Kelyfos hosts file (lib/hostExport), which carries everything,
+ * startup commands included: those are typed into the server each time the
+ * host connects, so the preview lists every one of them.
  */
+
+import { parseBackup } from "./backup";
+import { forwardLabel } from "./hosts";
+import type { Connection, ForwardKind, PortForward, StartupTask } from "./types";
 
 export interface ImportCandidate {
   key: string;
@@ -22,6 +30,12 @@ export interface ImportCandidate {
   keyPath: string | null;
   /** Something the user should know about this row. */
   note: string | null;
+  /**
+   * The host as a Kelyfos hosts file holds it (fromKelyfosFile), saved with
+   * everything it carries. Its id and jump host id are the other computer's:
+   * an import maps them to the hosts they become here.
+   */
+  full?: Connection;
 }
 
 /** RFC 4180-ish: quoted fields, doubled quotes, commas and newlines in quotes. */
@@ -110,7 +124,10 @@ export function fromCsv(text: string): CsvImport | { error: string } {
       error: `No column for the address was found. The header row reads: ${rows[0].join(", ")}. Name it Hostname, Host or IP.`,
     };
   }
-  const cell = (r: string[], f: string) => (index[f] !== undefined ? (r[index[f]] ?? "").trim() : "");
+  // An apostrophe before = + - @ is the spreadsheet formula guard (our own
+  // export writes it, see csvCell), not part of the value.
+  const cell = (r: string[], f: string) =>
+    (index[f] !== undefined ? (r[index[f]] ?? "").trim() : "").replace(/^'(?=[=+\-@])/, "");
   let skipped = 0;
   let hadPasswords = false;
   const candidates: ImportCandidate[] = [];
@@ -146,6 +163,122 @@ export function fromCsv(text: string): CsvImport | { error: string } {
     });
   });
   return { candidates, understood, skipped, hadPasswords };
+}
+
+/**
+ * The hosts in a Kelyfos hosts file, or in a full Kelyfos backup (only its
+ * hosts are taken here; Settings → Import restores the rest). Each row says
+ * what it would bring besides an address: its jump host, the ports it opens
+ * and, verbatim, the commands it types on connecting.
+ */
+export function fromKelyfosFile(text: string): { candidates: ImportCandidate[] } | { error: string } {
+  let raw: unknown;
+  try {
+    raw = parseBackup(text).connections ?? [];
+  } catch (e) {
+    return { error: e instanceof Error ? e.message : String(e) };
+  }
+  if (!Array.isArray(raw)) return { error: "The file's host list is not a list." };
+  // The file is untrusted and may be hand-edited: every host is rebuilt from
+  // the fields it should have, of the types they should be, before anything
+  // reads it. A host without an address is left out.
+  const hosts = raw.flatMap((r) => {
+    const c = cleanConnection(r);
+    return c ? [c] : [];
+  });
+  if (hosts.length === 0) return { error: "The file has no hosts in it." };
+  const byId = new Map(hosts.map((c) => [c.id, c]));
+  const candidates = hosts.map((c, i) => {
+    const jump = c.jumpHostId ? byId.get(c.jumpHostId) : undefined;
+    const notes = [
+      jump ? `Connects through ${jump.name || jump.host}.` : "",
+      c.jumpHostId && !jump ? "Its jump host is not in the file, so it will connect directly." : "",
+      c.forwards.length ? `Opens ports when it connects: ${c.forwards.map(forwardLabel).join(", ")}.` : "",
+    ].filter(Boolean);
+    return {
+      key: `kelyfos-${i}`,
+      name: c.name || c.host,
+      host: c.host,
+      port: c.port,
+      username: c.username || null,
+      folder: c.folder,
+      tags: c.tags,
+      keyPath: c.authMethod === "key" ? c.keyPath : null,
+      note: notes.join(" ") || null,
+      full: c,
+    };
+  });
+  return { candidates };
+}
+
+const asText = (v: unknown) => (typeof v === "string" ? v : "");
+
+/** One host from a file, keeping only well-formed fields; null without an address. */
+function cleanConnection(raw: unknown): Connection | null {
+  if (!raw || typeof raw !== "object") return null;
+  const o = raw as Record<string, unknown>;
+  const host = asText(o.host).trim();
+  if (!host) return null;
+  const port = Number(o.port);
+  const forwards: PortForward[] = (Array.isArray(o.forwards) ? o.forwards : []).flatMap((f) => {
+    const x = f && typeof f === "object" ? (f as Record<string, unknown>) : null;
+    if (!x || !["local", "remote", "dynamic"].includes(x.kind as string)) return [];
+    return [
+      {
+        kind: x.kind as ForwardKind,
+        listenPort: Number(x.listenPort) || 0,
+        targetHost: asText(x.targetHost),
+        targetPort: Number(x.targetPort) || 0,
+      },
+    ];
+  });
+  const startupTasks = (Array.isArray(o.startupTasks) ? o.startupTasks : []).flatMap((t): StartupTask[] => {
+    const x = t && typeof t === "object" ? (t as Record<string, unknown>) : null;
+    if (x?.type === "command" && typeof x.value === "string") return [{ type: "command" as const, value: x.value }];
+    if (x?.type === "wait_for_prompt") return [{ type: "wait_for_prompt" as const }];
+    if (x?.type === "wait" && Number.isFinite(x.milliseconds)) return [{ type: "wait" as const, milliseconds: x.milliseconds as number }];
+    return [];
+  });
+  return {
+    id: asText(o.id),
+    name: asText(o.name).trim(),
+    host,
+    port: Number.isInteger(port) && port > 0 && port < 65536 ? port : 22,
+    username: asText(o.username).trim(),
+    description: asText(o.description),
+    icon: "server",
+    color: "",
+    tags: (Array.isArray(o.tags) ? o.tags : []).filter((t): t is string => typeof t === "string" && t.trim() !== ""),
+    folder: asText(o.folder),
+    authMethod: o.authMethod === "key" ? "key" : "password",
+    keyPath: asText(o.keyPath) || null,
+    jumpHostId: asText(o.jumpHostId) || null,
+    forwards,
+    startupTasks,
+    createdAt: "",
+    updatedAt: "",
+  };
+}
+
+/** The commands a host from a file types when it connects, for the preview. */
+export const startupCommands = (c: ImportCandidate) =>
+  (c.full?.startupTasks ?? []).flatMap((t) => (t.type === "command" ? [t.value] : []));
+
+/**
+ * Whether a saved host is the same as one from a file, so the file's copy is
+ * left out and other hosts' jump hosts point at the saved one. The address is
+ * not enough: the same user@host:port reached through another bastion, or
+ * with another key, is a different way in, and must not be swapped for it.
+ */
+export function sameHost(saved: Connection, all: Connection[], file: Connection, fileHosts: Connection[]) {
+  const address = (c: Connection | undefined) =>
+    c ? `${c.username}@${c.host.toLowerCase()}:${c.port}` : "";
+  if (address(saved) !== address(file)) return false;
+  if ((saved.authMethod === "key" ? saved.keyPath ?? "" : "") !== (file.authMethod === "key" ? file.keyPath ?? "" : ""))
+    return false;
+  const savedJump = saved.jumpHostId ? all.find((c) => c.id === saved.jumpHostId) : undefined;
+  const fileJump = file.jumpHostId ? fileHosts.find((c) => c.id === file.jumpHostId) : undefined;
+  return address(savedJump) === address(fileJump);
 }
 
 export interface PuttySession {

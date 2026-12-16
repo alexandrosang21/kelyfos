@@ -15,8 +15,9 @@ telemetry.
   forwarding, known hosts and presets. Their sessions open in an area of
   their own, apart from the projects, behind a "Hosts" item at the head of
   the tab strip, and a session's "Files" button opens its host's files
-  (SFTP) in a pane beside it. Snippets and Settings have their own places on
-  the rail.
+  (SFTP) in a pane beside it. Hosts come in from ~/.ssh/config, PuTTY or a
+  CSV file, and go out as a Kelyfos file, an OpenSSH config or a Termius CSV.
+  Snippets and Settings have their own places on the rail.
 
 Built with **Tauri 2 + Rust**, **React + TypeScript + Zustand**, **xterm.js**,
 **FlexLayout**, and **SQLite**.
