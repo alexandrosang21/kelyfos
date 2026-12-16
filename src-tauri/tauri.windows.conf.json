@@ -1,0 +1,14 @@
+{
+  "bundle": {
+    "resources": {
+      "conpty/conpty.dll": "conpty.dll",
+      "conpty/OpenConsole.exe": "OpenConsole.exe",
+      "conpty/LICENSE.txt": "THIRD-PARTY-NOTICES/ConPTY-LICENSE.txt"
+    },
+    "windows": {
+      "nsis": {
+        "installerHooks": "./windows/hooks.nsh"
+      }
+    }
+  }
+}
